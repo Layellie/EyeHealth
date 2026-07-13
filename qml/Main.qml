@@ -100,6 +100,7 @@ ApplicationWindow {
             popExit:   Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 150 } }
         }
         Component { id: homeComp; HomeView { stackRef: stack } }
+        Component.onCompleted: if (App.testView !== "") stack.push(App.testView + ".qml")
         Component { id: wizardComp; FirstRunWizard { stackRef: stack; homeComponent: homeComp } }
     }
 

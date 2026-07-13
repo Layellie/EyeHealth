@@ -21,6 +21,7 @@ class AppController : public QObject {
     Q_PROPERTY(bool suppressed READ suppressed NOTIFY stateChanged)
     Q_PROPERTY(bool startHidden READ startHidden CONSTANT)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
+    Q_PROPERTY(QString testView READ testView CONSTANT)
 public:
     explicit AppController(QQmlApplicationEngine *engine, QObject *parent = nullptr);
 
@@ -32,6 +33,7 @@ public:
     bool suppressed() const { return m_scheduler.state() == BreakScheduler::State::Suppressed; }
     bool startHidden() const { return m_startHidden; }
     QString appVersion() const;
+    QString testView() const;
 
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void breakNow();

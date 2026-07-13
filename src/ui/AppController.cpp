@@ -62,6 +62,14 @@ double AppController::progress() const {
 
 QString AppController::appVersion() const { return QCoreApplication::applicationVersion(); }
 
+QString AppController::testView() const {
+    const auto args = QCoreApplication::arguments();
+    for (const QString &a : args)
+        if (a.startsWith(QStringLiteral("--test-view=")))
+            return a.mid(12);
+    return {};
+}
+
 void AppController::togglePause() {
     if (paused()) m_scheduler.resume();
     else m_scheduler.pause();

@@ -37,6 +37,7 @@ qt_add_qml_module(EyeHealth
         qml/BreakOverlay.qml
         qml/FirstRunWizard.qml
         qml/SettingsView.qml
+        qml/GuideView.qml
         qml/Theme.qml
         qml/components/AccentButton.qml
         qml/components/GhostButton.qml
