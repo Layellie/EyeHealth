@@ -1,0 +1,7 @@
+# Keep the language bar focused on the actual application code (QML + C++).
+tools/** linguist-vendored
+packaging/** linguist-vendored
+CMakeLists.txt linguist-detectable=false
+CMakePresets.json linguist-detectable=false
+docs/** linguist-documentation
+i18n/** linguist-generated
