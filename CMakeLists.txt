@@ -7,9 +7,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Svg Test)
 qt_standard_project_setup(REQUIRES 6.8)
 
+# ---- core static lib (shared with tests) ----
+qt_add_library(eyehealth_core STATIC
+    src/core/AppSettings.cpp src/core/AppSettings.h
+)
+target_include_directories(eyehealth_core PUBLIC src)
+target_link_libraries(eyehealth_core PUBLIC Qt6::Core)
+
 qt_add_executable(EyeHealth WIN32
     src/main.cpp
 )
+target_link_libraries(EyeHealth PRIVATE eyehealth_core)
 target_link_libraries(EyeHealth PRIVATE
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg)
 
@@ -19,3 +27,9 @@ qt_add_qml_module(EyeHealth
     QML_FILES
         qml/Main.qml
 )
+
+# ---- tests ----
+enable_testing()
+qt_add_executable(tst_appsettings tests/tst_appsettings.cpp)
+target_link_libraries(tst_appsettings PRIVATE eyehealth_core Qt6::Test)
+add_test(NAME appsettings COMMAND tst_appsettings)
