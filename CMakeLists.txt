@@ -10,6 +10,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 # ---- core static lib (shared with tests) ----
 qt_add_library(eyehealth_core STATIC
     src/core/AppSettings.cpp src/core/AppSettings.h
+    src/core/BreakScheduler.cpp src/core/BreakScheduler.h
 )
 target_include_directories(eyehealth_core PUBLIC src)
 target_link_libraries(eyehealth_core PUBLIC Qt6::Core)
@@ -33,3 +34,6 @@ enable_testing()
 qt_add_executable(tst_appsettings tests/tst_appsettings.cpp)
 target_link_libraries(tst_appsettings PRIVATE eyehealth_core Qt6::Test)
 add_test(NAME appsettings COMMAND tst_appsettings)
+qt_add_executable(tst_breakscheduler tests/tst_breakscheduler.cpp)
+target_link_libraries(tst_breakscheduler PRIVATE eyehealth_core Qt6::Test)
+add_test(NAME breakscheduler COMMAND tst_breakscheduler)
