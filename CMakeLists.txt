@@ -19,6 +19,8 @@ qt_add_executable(EyeHealth WIN32
     src/main.cpp
     src/platform/FullscreenDetector.h
     src/platform/win/WinFullscreenDetector.cpp src/platform/win/WinFullscreenDetector.h
+    src/ui/AppController.cpp src/ui/AppController.h
+    resources/app.rc
 )
 target_link_libraries(EyeHealth PRIVATE eyehealth_core
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg
@@ -29,6 +31,12 @@ qt_add_qml_module(EyeHealth
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+)
+
+qt_add_resources(EyeHealth "assets"
+    PREFIX "/"
+    BASE resources
+    FILES resources/icons/eye.svg resources/sounds/chime.wav
 )
 
 # ---- tests ----
