@@ -17,10 +17,12 @@ target_link_libraries(eyehealth_core PUBLIC Qt6::Core)
 
 qt_add_executable(EyeHealth WIN32
     src/main.cpp
+    src/platform/FullscreenDetector.h
+    src/platform/win/WinFullscreenDetector.cpp src/platform/win/WinFullscreenDetector.h
 )
-target_link_libraries(EyeHealth PRIVATE eyehealth_core)
-target_link_libraries(EyeHealth PRIVATE
-    Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg)
+target_link_libraries(EyeHealth PRIVATE eyehealth_core
+    Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg
+    user32 shell32 winmm)
 
 qt_add_qml_module(EyeHealth
     URI EyeHealth
