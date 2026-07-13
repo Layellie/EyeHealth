@@ -10,7 +10,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Qt 6.8.3 and MinGW 13.1
         uses: jurplel/install-qt-action@v4
