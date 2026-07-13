@@ -127,37 +127,37 @@ lrelease i18n\eyehealth_tr.ts -qm i18n\eyehealth_tr.qm
 
 </div>
 
-**Windows için minimalist, yerel (native) göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile yazıldı — hızlı, küçük ve işinize karışmaz. 20-20-20 kuralını uygular: her 20 dakikada bir, ~6 metre uzaktaki bir şeye 20 saniye bakın.
+**Windows için sade ve yerel (native) bir göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile geliştirilmiştir; hızlıdır, hafiftir ve çalışmanızı bölmez. 20-20-20 kuralını uygular: her 20 dakikada bir, yaklaşık 6 metre uzaktaki bir noktaya en az 20 saniye bakılması önerilir.
 
 ### Neden EyeHealth?
 
-Popüler mola uygulamalarının çoğu 150+ MB RAM tüketen Electron uygulamaları ve neredeyse hiçbiri asıl kritik anı yönetmiyor: **oyun, film veya sunum sırasında** mola vakti geldiğinde ne olacağı. EyeHealth ~30 MB RAM ile çalışır ve tam ekranda üç seçenek sunar: **sessizce ertele**, **sadece kısa bir bildirim sesi çal** (mola beklerken vaktin geldiğini duyarsın) veya **molayı yine de göster**.
+Yaygın mola hatırlatıcılarının çoğu, boşta bile 150 MB'tan fazla RAM tüketen Electron tabanlı uygulamalardır. Üstelik neredeyse hiçbiri en kritik durumu yönetmez: mola vakti geldiğinde **oyun oynuyor, film izliyor ya da sunum yapıyor** olabilirsiniz. EyeHealth yaklaşık 30 MB RAM ile çalışır ve tam ekran bir uygulama algıladığında kararı size bırakır: **molayı sessizce erteler**, **yalnızca kısa bir bildirim sesi çalar** (böylece mola sizi beklerken vaktin geldiğini duyarsınız) ya da **molayı yine de gösterir**.
 
 ### Özellikler
 
-- ⏱ Özelleştirilebilir çalışma (10–60 dk + özel) ve mola (20 sn–5 dk + özel) süreleri
-- 🖥 Tam ekran algılama ve ilk açılış sihirbazında sorulan 3 davranış seçeneği
-- 🌒 Tüm monitörlerde yumuşak geçişli mola perdesi — geri sayım, göz egzersizi ipuçları, *Molayı atla* ve *+5 dakika*
-- 👁 Uygulama içi Göz Sağlığı Rehberi — ekran mesafesi, aydınlatma, göz kırpma, doktora gitme zamanı
-- 🔔 Sistem tepsisi, Windows ile başlatma, küçültülmüş başlatma
-- 🌍 Türkçe ve İngilizce — yeniden başlatmadan anında değişir
-- 😴 Uyku sonrası akıllı sayaç sıfırlama
-- ⚡ Yerel C++ — boşta ~%0 CPU, Electron yok
+- ⏱ Özelleştirilebilir çalışma süresi (10–60 dk veya özel değer) ve mola süresi (20 sn – 5 dk veya özel değer)
+- 🖥 Tam ekran algılama; üç farklı davranış seçeneği ilk açılış sihirbazında sorulur
+- 🌒 Tüm monitörlerde yumuşak geçişli mola perdesi: geri sayım, göz egzersizi önerileri, *Molayı atla* ve *+5 dakika* seçenekleri
+- 👁 Uygulama içi Göz Sağlığı Rehberi: ekran mesafesi, aydınlatma, göz kırpma alışkanlığı ve doktora başvurulması gereken durumlar
+- 🔔 Sistem tepsisi desteği, Windows ile birlikte başlatma, simge durumunda başlatma
+- 🌍 Türkçe ve İngilizce arayüz; dil, uygulamayı yeniden başlatmaya gerek kalmadan anında değiştirilebilir
+- 😴 Bilgisayar uyku modundan uyandığında sayaç akıllıca sıfırlanır
+- ⚡ Yerel C++: boşta yaklaşık %0 işlemci kullanımı, Electron yok
 
 ### Kurulum
 
-- **Kurulum paketi:** [Releases](../../releases) sayfasından `EyeHealth-Setup-x.y.z.exe` — Türkçe kurulum, isteğe bağlı otomatik başlatma, temiz kaldırıcı
-- **Taşınabilir:** `EyeHealth-portable.zip` — istediğiniz yere açın (USB bellek dahil), `EyeHealth.exe` çalıştırın. Ayarlar exe'nin yanındaki `EyeHealth.ini` dosyasında tutulur, kayıt defterine dokunulmaz.
+- **Kurulum paketi:** [Releases](../../releases) sayfasından `EyeHealth-Setup-x.y.z.exe` dosyasını indirip çalıştırmanız yeterlidir. Türkçe kurulum arayüzü, isteğe bağlı "Windows ile başlat" seçeneği ve temiz bir kaldırıcı içerir.
+- **Taşınabilir sürüm:** `EyeHealth-portable.zip` dosyasını dilediğiniz klasöre (USB bellek dâhil) çıkarıp `EyeHealth.exe` dosyasını çalıştırın. Ayarlar, programın yanındaki `EyeHealth.ini` dosyasında saklanır; kayıt defterine hiçbir şey yazılmaz.
 
-### Kaynaktan derleme
+### Kaynak koddan derleme
 
-Yukarıdaki [Build from source](#build-from-source) bölümündeki adımlar geçerlidir (Qt 6.8 + MinGW 13.1). CLion ile açıldığında proje kutudan çıktığı gibi derlenir.
+Yukarıdaki [Build from source](#build-from-source) bölümündeki adımlar aynen geçerlidir (Qt 6.8 + MinGW 13.1). Proje, CLion ile açıldığında ek bir ayar gerektirmeden derlenir.
 
 ---
 
 <div align="center">
 
-**⭐ Gözlerine iyi bak — if EyeHealth helps you, a star helps others find it.**
+**⭐ Gözlerinize iyi bakın — if EyeHealth helps you, a star helps others find it.**
 
 [MIT License](LICENSE) · Built with Qt 6 · No telemetry, no network calls, no nonsense
 
