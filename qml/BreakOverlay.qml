@@ -43,7 +43,7 @@ Window {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Look at something at least 20 meters away")
+                text: qsTr("Look at something about 20 feet (6 meters) away.")
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 20

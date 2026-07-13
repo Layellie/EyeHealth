@@ -32,7 +32,7 @@ Item {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Regular short breaks protect your eyes. Let's set things up in three quick steps.")
+                    text: qsTr("Regular short breaks may help reduce digital eye strain. Let's set things up in three quick steps.")
                     color: Theme.textDim
                     horizontalAlignment: Text.AlignHCenter
                     font.family: Theme.fontFamily
@@ -148,7 +148,7 @@ Item {
             }
             Item { Layout.fillWidth: true }
             AccentButton {
-                text: root.step < 2 ? qsTr("Next") : qsTr("Start protecting my eyes")
+                text: root.step < 2 ? qsTr("Next") : qsTr("Start taking breaks")
                 onClicked: {
                     if (root.step < 2) {
                         root.step++

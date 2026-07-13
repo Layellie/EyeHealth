@@ -29,7 +29,7 @@ TR = {
     "Custom": "Özel",
     "Break now": "Şimdi mola ver",
     # BreakOverlay
-    "Look at something at least 20 meters away": "En az 20 metre uzaktaki bir şeye bak",
+    "Look at something about 20 feet (6 meters) away.": "Yaklaşık 6 metre uzaktaki bir noktaya bak.",
     "Blink slowly 10 times to refresh your tear film.": "Gözyaşı filmini tazelemek için 10 kez yavaşça göz kırp.",
     "Roll your eyes gently in a full circle, both directions.": "Gözlerini iki yönde de nazikçe tam bir daire çizerek döndür.",
     "Focus on your fingertip, then on the farthest object you can see.": "Önce parmak ucuna, sonra görebildiğin en uzak nesneye odaklan.",
@@ -55,33 +55,33 @@ TR = {
     # GuideView
     "Eye Health Guide": "Göz Sağlığı Rehberi",
     "The 20-20-20 rule": "20-20-20 kuralı",
-    "Every 20 minutes, look at something at least 20 feet (about 6 meters) away for at least 20 seconds. This relaxes the focusing muscle inside your eye and is the single most effective habit against digital eye strain.":
-        "Her 20 dakikada bir, en az 20 fit (yaklaşık 6 metre) uzaktaki bir şeye en az 20 saniye bak. Bu, gözün içindeki odaklanma kasını gevşetir ve dijital göz yorgunluğuna karşı en etkili alışkanlıktır.",
+    "Every 20 minutes, look at something about 20 feet (6 meters) away for at least 20 seconds. The 20-20-20 rule is a commonly recommended habit that may help reduce digital eye strain.":
+        "Her 20 dakikada bir, en az 20 saniye boyunca yaklaşık 6 metre uzaktaki bir noktaya bak. 20-20-20 kuralı, dijital göz yorgunluğunu azaltmaya yardımcı olmak için yaygın olarak önerilen pratik bir alışkanlıktır.",
     "Blink — really": "Göz kırp — gerçekten",
-    "We normally blink about 15–20 times per minute, but in front of a screen this drops by more than half, which dries the eye surface. Make a habit of slow, complete blinks, especially when reading or gaming.":
-        "Normalde dakikada 15–20 kez göz kırparız; ekran karşısında bu sayı yarıdan fazla düşer ve göz yüzeyi kurur. Özellikle okurken ve oyun oynarken yavaş ve tam göz kırpmayı alışkanlık edin.",
+    "Prolonged screen focus may significantly reduce blink frequency and contribute to dry eyes. Make a habit of slow, complete blinks, especially when reading or gaming.":
+        "Ekrana uzun süre odaklanmak göz kırpma sıklığını önemli ölçüde azaltabilir ve göz kuruluğuna katkıda bulunabilir. Özellikle okurken ve oyun oynarken yavaş ve tam göz kırpmayı alışkanlık edin.",
     "Screen distance and position": "Ekran mesafesi ve konumu",
-    "Keep the screen 50–70 cm from your eyes, with its top edge at or slightly below eye level. Looking slightly downward exposes less eye surface and reduces dryness.":
-        "Ekranı gözlerinden 50–70 cm uzakta, üst kenarı göz hizasında veya biraz altında tut. Hafif aşağı bakmak göz yüzeyini daha az açıkta bırakır ve kurumayı azaltır.",
+    "Keep the screen 50–70 cm from your eyes, with its top edge at or slightly below eye level. Looking slightly downward exposes less eye surface and may help reduce dryness.":
+        "Ekranı gözlerinden 50–70 cm uzakta, üst kenarı göz hizasında veya biraz altında tut. Hafif aşağı bakmak göz yüzeyini daha az açıkta bırakır ve kuruluğu azaltmaya yardımcı olabilir.",
     "Lighting and brightness": "Aydınlatma ve parlaklık",
     "Match screen brightness to the room: the screen should not glow like a lamp in a dark room, nor look washed out under sunlight. Avoid light sources reflecting directly on the screen.":
         "Ekran parlaklığını odaya göre ayarla: ekran karanlık odada lamba gibi parlamamalı, güneş ışığında da soluk görünmemeli. Işık kaynaklarının ekrana doğrudan yansımasından kaçın.",
     "Signs of digital eye strain": "Dijital göz yorgunluğu belirtileri",
-    "Burning or stinging eyes, blurred vision at the end of the day, headaches around the forehead, and neck or shoulder pain are typical signs. They usually improve quickly with regular breaks and proper screen setup.":
-        "Gözlerde yanma veya batma, gün sonunda bulanık görme, alın çevresinde baş ağrısı, boyun ve omuz ağrısı tipik belirtilerdir. Düzenli molalar ve doğru ekran düzeniyle genellikle hızla düzelirler.",
+    "Burning or stinging eyes, blurred vision at the end of the day, headaches around the forehead, and neck or shoulder pain can be signs of digital eye strain. They may improve with regular breaks and proper screen setup.":
+        "Gözlerde yanma veya batma, gün sonunda bulanık görme, alın çevresinde baş ağrısı ile boyun veya omuz ağrısı dijital göz yorgunluğu belirtileri olabilir. Düzenli molalar ve doğru ekran düzeniyle hafifleyebilirler.",
     "When to see a doctor": "Ne zaman doktora gitmeli",
-    "If you have persistent pain, double vision, sensitivity to light, or dryness that does not improve with breaks and artificial tears, see an ophthalmologist. This app builds healthy habits — it is not a medical device and does not replace professional advice.":
-        "Sürekli ağrı, çift görme, ışığa hassasiyet ya da molalara ve suni gözyaşına rağmen geçmeyen kuruluk varsa bir göz hekimine görün. Bu uygulama sağlıklı alışkanlıklar kazandırır — tıbbi bir cihaz değildir ve profesyonel tavsiyenin yerini tutmaz.",
+    "If you have persistent pain, double vision, sensitivity to light, or dryness that does not improve with breaks and artificial tears, see an ophthalmologist. EyeHealth is not a medical device and does not replace professional medical advice.":
+        "Sürekli ağrı, çift görme, ışığa hassasiyet ya da molalara ve suni gözyaşına rağmen geçmeyen kuruluk varsa bir göz hekimine görün. EyeHealth tıbbi bir cihaz değildir ve profesyonel sağlık tavsiyesinin yerini tutmaz.",
     # FirstRunWizard
     "Welcome to EyeHealth": "EyeHealth'e Hoş Geldin",
-    "Regular short breaks protect your eyes. Let's set things up in three quick steps.":
-        "Düzenli kısa molalar gözlerini korur. Üç hızlı adımda her şeyi ayarlayalım.",
+    "Regular short breaks may help reduce digital eye strain. Let's set things up in three quick steps.":
+        "Düzenli kısa molalar dijital göz yorgunluğunu azaltmaya yardımcı olabilir. Üç hızlı adımda her şeyi ayarlayalım.",
     "How often do you want breaks?": "Ne sıklıkla mola istersin?",
     "What should happen when you're in fullscreen — a game, movie or presentation?":
         "Tam ekrandayken — oyun, film veya sunum — ne olsun?",
     "Back": "Geri",
     "Next": "İleri",
-    "Start protecting my eyes": "Gözlerimi korumaya başla",
+    "Start taking breaks": "Mola vermeye başla",
 }
 
 path = os.path.join(os.path.dirname(__file__), "..", "i18n", "eyehealth_tr.ts")

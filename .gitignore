@@ -3,3 +3,23 @@ build*/
 dist/
 .idea/
 *.user
+*.log
+
+# CMake and Ninja generated files outside the standard build directories
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+
+# Qt and IDE user-specific generated files
+*.qmlc
+*.jsc
+*.autosave
+.vs/
+
+# Installer staging and generated packages
+Output/
+*.exe
+*.zip

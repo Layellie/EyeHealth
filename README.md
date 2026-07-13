@@ -13,7 +13,7 @@ Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![i18n](https://img.shields.io/badge/languages-English%20%C2%B7%20T%C3%BCrk%C3%A7e-orange)](#features)
 
-*Your eyes blink 66% less in front of a screen. EyeHealth brings the [20-20-20 rule](#why-20-20-20) to your desktop — without getting in your way.*
+*Prolonged screen focus may significantly reduce blink frequency and contribute to dry eyes. EyeHealth brings the [20-20-20 rule](#why-20-20-20) to your desktop — without getting in your way.*
 
 **English · [Türkçe](#türkçe)**
 
@@ -25,15 +25,7 @@ Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
 
 ## Why EyeHealth?
 
-Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost none of them handle the moment that actually matters: **you're in a game, a movie, or a presentation** when the break hits. EyeHealth is different:
-
-|  | **EyeHealth** | Typical Electron break apps |
-|---|---|---|
-| Memory footprint | **~30 MB, native C++** | 150–300 MB |
-| Fullscreen handling | **3 modes, your choice** | usually none or on/off |
-| Turkish + English | **Yes, live switch** | rarely |
-| Portable version | **Yes** | rarely |
-| Break overlay | Every monitor, smooth fade | varies |
+EyeHealth is a lightweight native application designed around a situation that matters for break reminders: **you may be in a game, a movie, or a presentation** when the break is due. Its fullscreen-aware policies let you decide whether to postpone silently, play a soft chime, or show the break anyway.
 
 ## Features
 
@@ -49,7 +41,7 @@ Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost n
 - 🚀 **Start with Windows** (optional) and start-minimized mode
 - 🌍 **English & Turkish** — switches live, no restart
 - 😴 **Sleep-aware** — the timer resets sensibly after your PC wakes up
-- ⚡ **Native performance** — one 1-second timer, ~0% idle CPU, no Electron
+- ⚡ **Lightweight native application** — built with C++ and Qt 6
 
 ## Screenshots
 
@@ -68,7 +60,7 @@ Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost n
 
 ## Why 20-20-20?
 
-Every **20 minutes**, look at something **20 feet** (~6 m) away for **20 seconds**. This relaxes the ciliary muscle that focuses your eye and is the single most recommended habit against digital eye strain (computer vision syndrome). EyeHealth automates the rhythm and its built-in guide covers the rest — blinking, screen distance, lighting, and when to see a doctor.
+Every **20 minutes**, look at something about **20 feet (6 meters)** away for at least **20 seconds**. The 20-20-20 rule is a commonly recommended habit that may help reduce digital eye strain. EyeHealth automates the rhythm and its built-in guide covers the rest — blinking, screen distance, lighting, and when to see a doctor.
 
 ## Build from source
 
@@ -127,22 +119,22 @@ lrelease i18n\eyehealth_tr.ts -qm i18n\eyehealth_tr.qm
 
 </div>
 
-**Windows için sade ve yerel (native) bir göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile geliştirilmiştir; hızlıdır, hafiftir ve çalışmanızı bölmez. 20-20-20 kuralını uygular: her 20 dakikada bir, yaklaşık 6 metre uzaktaki bir noktaya en az 20 saniye bakılması önerilir.
+**Windows için sade ve yerel (native) bir göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile geliştirilmiştir; hafiftir ve çalışmanızı bölmez. 20-20-20 kuralını uygular: her 20 dakikada bir, en az 20 saniye boyunca yaklaşık 6 metre uzaktaki bir noktaya bakılması önerilir. Bu kural, dijital göz yorgunluğunu azaltmaya yardımcı olmak için yaygın olarak önerilen pratik bir alışkanlıktır.
 
 ### Neden EyeHealth?
 
-Yaygın mola hatırlatıcılarının çoğu, boşta bile 150 MB'tan fazla RAM tüketen Electron tabanlı uygulamalardır. Üstelik neredeyse hiçbiri en kritik durumu yönetmez: mola vakti geldiğinde **oyun oynuyor, film izliyor ya da sunum yapıyor** olabilirsiniz. EyeHealth yaklaşık 30 MB RAM ile çalışır ve tam ekran bir uygulama algıladığında kararı size bırakır: **molayı sessizce erteler**, **yalnızca kısa bir bildirim sesi çalar** (böylece mola sizi beklerken vaktin geldiğini duyarsınız) ya da **molayı yine de gösterir**.
+EyeHealth, mola vakti geldiğinde **oyun oynuyor, film izliyor ya da sunum yapıyor** olabileceğinizi dikkate alan hafif ve yerel bir uygulamadır. Tam ekran bir uygulama algıladığında kararı size bırakır: **molayı sessizce erteler**, **yalnızca kısa bir bildirim sesi çalar** (böylece mola sizi beklerken vaktin geldiğini duyarsınız) ya da **molayı yine de gösterir**.
 
 ### Özellikler
 
 - ⏱ Özelleştirilebilir çalışma süresi (10–60 dk veya özel değer) ve mola süresi (20 sn – 5 dk veya özel değer)
 - 🖥 Tam ekran algılama; üç farklı davranış seçeneği ilk açılış sihirbazında sorulur
-- 🌒 Tüm monitörlerde yumuşak geçişli mola perdesi: geri sayım, göz egzersizi önerileri, *Molayı atla* ve *+5 dakika* seçenekleri
+- 🌒 Çoklu monitör desteğiyle yumuşak geçişli mola perdesi: geri sayım, göz egzersizi önerileri, *Molayı atla* ve *+5 dakika* seçenekleri
 - 👁 Uygulama içi Göz Sağlığı Rehberi: ekran mesafesi, aydınlatma, göz kırpma alışkanlığı ve doktora başvurulması gereken durumlar
 - 🔔 Sistem tepsisi desteği, Windows ile birlikte başlatma, simge durumunda başlatma
 - 🌍 Türkçe ve İngilizce arayüz; dil, uygulamayı yeniden başlatmaya gerek kalmadan anında değiştirilebilir
 - 😴 Bilgisayar uyku modundan uyandığında sayaç akıllıca sıfırlanır
-- ⚡ Yerel C++: boşta yaklaşık %0 işlemci kullanımı, Electron yok
+- ⚡ C++ ve Qt 6 ile geliştirilmiş hafif, yerel uygulama
 
 ### Kurulum
 

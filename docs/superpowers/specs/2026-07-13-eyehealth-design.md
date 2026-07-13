@@ -5,7 +5,7 @@
 
 ## Purpose
 
-A minimalist, modern, high-performance eye-health break reminder for Windows (20-20-20 style). Bilingual (Turkish/English). Distributed on GitHub as both an Inno Setup installer and a portable zip. Goal: surpass existing alternatives (Blink Eye, BreakTimer, Stretchly, EyeLeo, CareUEyes) on performance (native, ~30 MB RAM vs Electron's 150+ MB), fullscreen-handling flexibility, and real Turkish support.
+A minimalist, modern, lightweight eye-health break reminder for Windows (20-20-20 style). Bilingual (Turkish/English). Distributed on GitHub as both an Inno Setup installer and a portable zip. The native application focuses on flexible fullscreen handling and real Turkish support.
 
 ## Stack
 
@@ -40,7 +40,7 @@ EyeHealth/
 
 ### BreakScheduler (core)
 - States: `Working`, `OnBreak`, `Paused`, `BreakSuppressed` (fullscreen postpone).
-- Single 1-second `QTimer`; runs in tray even when window closed. Idle CPU ~0%.
+- Single 1-second `QTimer`; runs in tray even when the window is closed.
 - Work duration presets: 10/20/30/45/60 min + custom. Break duration: 20 s / 1 min / 5 min + custom.
 - Skip and postpone (+5 min) supported during/before breaks.
 - On resume from system sleep / long idle: work timer restarts from zero.

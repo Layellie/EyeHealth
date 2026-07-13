@@ -32,8 +32,8 @@
     <name>BreakOverlay</name>
     <message>
         <location filename="../qml/BreakOverlay.qml" line="46" />
-        <source>Look at something at least 20 meters away</source>
-        <translation>En az 20 metre uzaktaki bir şeye bak</translation>
+        <source>Look at something about 20 feet (6 meters) away.</source>
+        <translation>Yaklaşık 6 metre uzaktaki bir noktaya bak.</translation>
     </message>
     <message>
         <location filename="../qml/BreakOverlay.qml" line="57" />
@@ -88,8 +88,8 @@
     </message>
     <message>
         <location filename="../qml/FirstRunWizard.qml" line="35" />
-        <source>Regular short breaks protect your eyes. Let's set things up in three quick steps.</source>
-        <translation>Düzenli kısa molalar gözlerini korur. Üç hızlı adımda her şeyi ayarlayalım.</translation>
+        <source>Regular short breaks may help reduce digital eye strain. Let's set things up in three quick steps.</source>
+        <translation>Düzenli kısa molalar dijital göz yorgunluğunu azaltmaya yardımcı olabilir. Üç hızlı adımda her şeyi ayarlayalım.</translation>
     </message>
     <message>
         <location filename="../qml/FirstRunWizard.qml" line="57" />
@@ -203,8 +203,8 @@
     </message>
     <message>
         <location filename="../qml/FirstRunWizard.qml" line="151" />
-        <source>Start protecting my eyes</source>
-        <translation>Gözlerimi korumaya başla</translation>
+        <source>Start taking breaks</source>
+        <translation>Mola vermeye başla</translation>
     </message>
 </context>
 <context>
@@ -220,29 +220,34 @@
         <translation>20-20-20 kuralı</translation>
     </message>
     <message>
-        <location filename="../qml/GuideView.qml" line="53" />
-        <source>Every 20 minutes, look at something at least 20 feet (about 6 meters) away for at least 20 seconds. This relaxes the focusing muscle inside your eye and is the single most effective habit against digital eye strain.</source>
-        <translation>Her 20 dakikada bir, en az 20 fit (yaklaşık 6 metre) uzaktaki bir şeye en az 20 saniye bak. Bu, gözün içindeki odaklanma kasını gevşetir ve dijital göz yorgunluğuna karşı en etkili alışkanlıktır.</translation>
-    </message>
-    <message>
         <location filename="../qml/GuideView.qml" line="56" />
         <source>Blink — really</source>
         <translation>Göz kırp — gerçekten</translation>
     </message>
     <message>
+        <location filename="../qml/GuideView.qml" line="61" />
+        <source>Keep the screen 50–70 cm from your eyes, with its top edge at or slightly below eye level. Looking slightly downward exposes less eye surface and may help reduce dryness.</source>
+        <translation>Ekranı gözlerinden 50–70 cm uzakta, üst kenarı göz hizasında veya biraz altında tut. Hafif aşağı bakmak göz yüzeyini daha az açıkta bırakır ve kuruluğu azaltmaya yardımcı olabilir.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GuideView.qml" line="69" />
+        <source>Burning or stinging eyes, blurred vision at the end of the day, headaches around the forehead, and neck or shoulder pain can be signs of digital eye strain. They may improve with regular breaks and proper screen setup.</source>
+        <translation>Gözlerde yanma veya batma, gün sonunda bulanık görme, alın çevresinde baş ağrısı ile boyun veya omuz ağrısı dijital göz yorgunluğu belirtileri olabilir. Düzenli molalar ve doğru ekran düzeniyle hafifleyebilirler.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GuideView.qml" line="53" />
+        <source>Every 20 minutes, look at something about 20 feet (6 meters) away for at least 20 seconds. The 20-20-20 rule is a commonly recommended habit that may help reduce digital eye strain.</source>
+        <translation>Her 20 dakikada bir, en az 20 saniye boyunca yaklaşık 6 metre uzaktaki bir noktaya bak. 20-20-20 kuralı, dijital göz yorgunluğunu azaltmaya yardımcı olmak için yaygın olarak önerilen pratik bir alışkanlıktır.</translation>
+    </message>
+    <message>
         <location filename="../qml/GuideView.qml" line="57" />
-        <source>We normally blink about 15–20 times per minute, but in front of a screen this drops by more than half, which dries the eye surface. Make a habit of slow, complete blinks, especially when reading or gaming.</source>
-        <translation>Normalde dakikada 15–20 kez göz kırparız; ekran karşısında bu sayı yarıdan fazla düşer ve göz yüzeyi kurur. Özellikle okurken ve oyun oynarken yavaş ve tam göz kırpmayı alışkanlık edin.</translation>
+        <source>Prolonged screen focus may significantly reduce blink frequency and contribute to dry eyes. Make a habit of slow, complete blinks, especially when reading or gaming.</source>
+        <translation>Ekrana uzun süre odaklanmak göz kırpma sıklığını önemli ölçüde azaltabilir ve göz kuruluğuna katkıda bulunabilir. Özellikle okurken ve oyun oynarken yavaş ve tam göz kırpmayı alışkanlık edin.</translation>
     </message>
     <message>
         <location filename="../qml/GuideView.qml" line="60" />
         <source>Screen distance and position</source>
         <translation>Ekran mesafesi ve konumu</translation>
-    </message>
-    <message>
-        <location filename="../qml/GuideView.qml" line="61" />
-        <source>Keep the screen 50–70 cm from your eyes, with its top edge at or slightly below eye level. Looking slightly downward exposes less eye surface and reduces dryness.</source>
-        <translation>Ekranı gözlerinden 50–70 cm uzakta, üst kenarı göz hizasında veya biraz altında tut. Hafif aşağı bakmak göz yüzeyini daha az açıkta bırakır ve kurumayı azaltır.</translation>
     </message>
     <message>
         <location filename="../qml/GuideView.qml" line="64" />
@@ -260,19 +265,14 @@
         <translation>Dijital göz yorgunluğu belirtileri</translation>
     </message>
     <message>
-        <location filename="../qml/GuideView.qml" line="69" />
-        <source>Burning or stinging eyes, blurred vision at the end of the day, headaches around the forehead, and neck or shoulder pain are typical signs. They usually improve quickly with regular breaks and proper screen setup.</source>
-        <translation>Gözlerde yanma veya batma, gün sonunda bulanık görme, alın çevresinde baş ağrısı, boyun ve omuz ağrısı tipik belirtilerdir. Düzenli molalar ve doğru ekran düzeniyle genellikle hızla düzelirler.</translation>
-    </message>
-    <message>
         <location filename="../qml/GuideView.qml" line="72" />
         <source>When to see a doctor</source>
         <translation>Ne zaman doktora gitmeli</translation>
     </message>
     <message>
         <location filename="../qml/GuideView.qml" line="73" />
-        <source>If you have persistent pain, double vision, sensitivity to light, or dryness that does not improve with breaks and artificial tears, see an ophthalmologist. This app builds healthy habits — it is not a medical device and does not replace professional advice.</source>
-        <translation>Sürekli ağrı, çift görme, ışığa hassasiyet ya da molalara ve suni gözyaşına rağmen geçmeyen kuruluk varsa bir göz hekimine görün. Bu uygulama sağlıklı alışkanlıklar kazandırır — tıbbi bir cihaz değildir ve profesyonel tavsiyenin yerini tutmaz.</translation>
+        <source>If you have persistent pain, double vision, sensitivity to light, or dryness that does not improve with breaks and artificial tears, see an ophthalmologist. EyeHealth is not a medical device and does not replace professional medical advice.</source>
+        <translation>Sürekli ağrı, çift görme, ışığa hassasiyet ya da molalara ve suni gözyaşına rağmen geçmeyen kuruluk varsa bir göz hekimine görün. EyeHealth tıbbi bir cihaz değildir ve profesyonel sağlık tavsiyesinin yerini tutmaz.</translation>
     </message>
 </context>
 <context>
