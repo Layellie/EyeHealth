@@ -17,7 +17,7 @@ Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
 
 **English · [Türkçe](#türkçe)**
 
-<img src="docs/screenshots/home-en.png" width="340" alt="EyeHealth main window"/>
+<img src="docs/screenshots/home.png" width="340" alt="EyeHealth main window"/>
 
 </div>
 
@@ -51,7 +51,7 @@ EyeHealth is a lightweight native application designed around a situation that m
 
 | Home | Settings | Eye health guide | First-run wizard |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home-tr.png" width="200"/> | <img src="docs/screenshots/settings.png" width="200"/> | <img src="docs/screenshots/guide.png" width="200"/> | <img src="docs/screenshots/wizard-en.png" width="200"/> |
+| <img src="docs/screenshots/home.png" width="200" alt="EyeHealth home screen"/> | <img src="docs/screenshots/settings.png" width="200" alt="EyeHealth settings screen"/> | <img src="docs/screenshots/guide.png" width="200" alt="EyeHealth eye health guide"/> | <img src="docs/screenshots/wizard.png" width="200" alt="EyeHealth first-run wizard"/> |
 
 ## Install
 
