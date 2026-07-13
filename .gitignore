@@ -1,0 +1,5 @@
+cmake-build-*/
+build*/
+dist/
+.idea/
+*.user
