@@ -4,6 +4,11 @@ project(EyeHealth VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Fallback for IDE profiles that don't pass CMAKE_PREFIX_PATH (e.g. CLion's default)
+if(NOT Qt6_DIR AND NOT CMAKE_PREFIX_PATH AND EXISTS "C:/Qt/6.8.3/mingw_64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.8.3/mingw_64")
+endif()
+
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Svg Test)
 qt_standard_project_setup(REQUIRES 6.8)
 
