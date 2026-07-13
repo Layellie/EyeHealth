@@ -26,11 +26,21 @@ target_link_libraries(EyeHealth PRIVATE eyehealth_core
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg
     user32 shell32 winmm)
 
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(EyeHealth
     URI EyeHealth
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/Theme.qml
+        qml/components/AccentButton.qml
+        qml/components/GhostButton.qml
+        qml/components/AppSwitch.qml
+        qml/components/AppRadio.qml
+        qml/components/PillSelector.qml
+        qml/components/CircularTimer.qml
+        qml/components/DurationPicker.qml
 )
 
 qt_add_resources(EyeHealth "assets"
