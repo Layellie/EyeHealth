@@ -33,6 +33,10 @@ qt_add_qml_module(EyeHealth
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/HomeView.qml
+        qml/BreakOverlay.qml
+        qml/FirstRunWizard.qml
+        qml/SettingsView.qml
         qml/Theme.qml
         qml/components/AccentButton.qml
         qml/components/GhostButton.qml

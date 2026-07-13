@@ -1,7 +1,114 @@
 import QtQuick
+import QtQuick.Controls.Basic
+import EyeHealth
 
-Window {
-    width: 380; height: 560; visible: true
-    color: "#1e1f22"
+ApplicationWindow {
+    id: win
+    width: 380
+    height: 600
+    minimumWidth: 380
+    minimumHeight: 600
+    visible: !App.startHidden
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
     title: "EyeHealth"
+
+    function showApp() { win.show(); win.raise(); win.requestActivate() }
+
+    Connections {
+        target: App
+        function onShowWindowRequested() { win.showApp() }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 12
+        color: Theme.bg
+        border.color: Theme.border
+        border.width: 1
+
+        // ---- title bar ----
+        Item {
+            id: titleBar
+            width: parent.width
+            height: 42
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) win.startSystemMove()
+            }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 14
+                spacing: 8
+                Image {
+                    source: "qrc:/icons/eye.svg"
+                    width: 18; height: 18
+                    sourceSize: Qt.size(36, 36)
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: "EyeHealth"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.top: parent.top
+                Repeater {
+                    model: [
+                        { glyph: "—", close: false },
+                        { glyph: "✕", close: true }
+                    ]
+                    Rectangle {
+                        id: winBtn
+                        required property var modelData
+                        width: 40
+                        height: 42
+                        color: btnHover.hovered ? Theme.surfaceHover : "transparent"
+                        topRightRadius: modelData.close ? 12 : 0
+                        Text {
+                            anchors.centerIn: parent
+                            text: winBtn.modelData.glyph
+                            color: Theme.textDim
+                            font.pixelSize: 12
+                        }
+                        HoverHandler { id: btnHover }
+                        TapHandler {
+                            onTapped: winBtn.modelData.close ? win.hide() : win.showMinimized()
+                        }
+                    }
+                }
+            }
+        }
+
+        StackView {
+            id: stack
+            anchors.top: titleBar.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 20
+            anchors.topMargin: 0
+            initialItem: App.settings.firstRunDone ? homeComp : wizardComp
+            pushEnter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150 } }
+            pushExit:  Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 150 } }
+            popEnter:  Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150 } }
+            popExit:   Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 150 } }
+        }
+        Component { id: homeComp; HomeView { stackRef: stack } }
+        Component { id: wizardComp; FirstRunWizard { stackRef: stack; homeComponent: homeComp } }
+    }
+
+    // one break overlay per screen
+    Instantiator {
+        model: Qt.application.screens
+        delegate: BreakOverlay {
+            required property var modelData
+            targetScreen: modelData
+        }
+    }
 }
