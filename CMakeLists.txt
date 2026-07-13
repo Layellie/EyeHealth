@@ -54,6 +54,12 @@ qt_add_resources(EyeHealth "assets"
     FILES resources/icons/eye.svg resources/sounds/chime.wav
 )
 
+qt_add_resources(EyeHealth "i18n"
+    PREFIX "/i18n"
+    BASE i18n
+    FILES i18n/eyehealth_tr.qm
+)
+
 # ---- tests ----
 enable_testing()
 qt_add_executable(tst_appsettings tests/tst_appsettings.cpp)
