@@ -24,5 +24,7 @@ int main(int argc, char *argv[]) {
 
     if (app.arguments().contains(QStringLiteral("--selftest")))
         QTimer::singleShot(1500, &app, &QCoreApplication::quit);
+    if (app.arguments().contains(QStringLiteral("--test-break")))
+        QTimer::singleShot(2000, &controller, &AppController::breakNow);
     return app.exec();
 }
