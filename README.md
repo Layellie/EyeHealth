@@ -11,11 +11,9 @@ Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
 [![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)](https://isocpp.org)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](#install)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![i18n](https://img.shields.io/badge/languages-English%20%C2%B7%20T%C3%BCrk%C3%A7e-orange)](#features)
+[![i18n](https://img.shields.io/badge/UI%20languages-English%20%C2%B7%20T%C3%BCrk%C3%A7e-orange)](#features)
 
 *Your eyes blink 66% less in front of a screen. EyeHealth brings the [20-20-20 rule](#why-20-20-20) to your desktop — without getting in your way.*
-
-**English · [Türkçe](#türkçe)**
 
 <img src="docs/screenshots/home-en.png" width="340" alt="EyeHealth main window"/>
 
@@ -31,7 +29,7 @@ Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost n
 |---|---|---|
 | Memory footprint | **~30 MB, native C++** | 150–300 MB |
 | Fullscreen handling | **3 modes, your choice** | usually none or on/off |
-| Turkish + English | **Yes, live switch** | rarely |
+| UI languages | **English & Turkish, live switch** | rarely more than one |
 | Portable version | **Yes** | rarely |
 | Break overlay | Every monitor, smooth fade | varies |
 
@@ -47,7 +45,7 @@ Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost n
 - 👁 **Built-in eye health guide** — screen distance, lighting, blink habits, warning signs
 - 🔔 **System tray** — close to tray, pause/resume, remaining time at a glance
 - 🚀 **Start with Windows** (optional) and start-minimized mode
-- 🌍 **English & Turkish** — switches live, no restart
+- 🌍 **English & Turkish UI** — switches live, no restart
 - 😴 **Sleep-aware** — the timer resets sensibly after your PC wakes up
 - ⚡ **Native performance** — one 1-second timer, ~0% idle CPU, no Electron
 
@@ -59,16 +57,18 @@ Most break reminders are Electron apps that idle at 150+ MB of RAM, and almost n
 
 | Home | Settings | Eye health guide | First-run wizard |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home-tr.png" width="200"/> | <img src="docs/screenshots/settings.png" width="200"/> | <img src="docs/screenshots/guide.png" width="200"/> | <img src="docs/screenshots/wizard-en.png" width="200"/> |
+| <img src="docs/screenshots/home-en.png" width="200"/> | <img src="docs/screenshots/settings.png" width="200"/> | <img src="docs/screenshots/guide.png" width="200"/> | <img src="docs/screenshots/wizard-en.png" width="200"/> |
 
 ## Install
 
 - **Installer** — download `EyeHealth-Setup-x.y.z.exe` from [Releases](../../releases), run it, done. Includes optional "start with Windows" and a clean uninstaller.
 - **Portable** — download `EyeHealth-portable.zip`, unzip anywhere (even a USB stick), run `EyeHealth.exe`. Settings live next to the exe in `EyeHealth.ini`; nothing touches the registry.
 
+**Requirements:** Windows 10/11 x64.
+
 ## Why 20-20-20?
 
-Every **20 minutes**, look at something **20 feet** (~6 m) away for **20 seconds**. This relaxes the ciliary muscle that focuses your eye and is the single most recommended habit against digital eye strain (computer vision syndrome). EyeHealth automates the rhythm and its built-in guide covers the rest — blinking, screen distance, lighting, and when to see a doctor.
+Every **20 minutes**, look at something **20 feet** (~6 m) away for **20 seconds**. This relaxes the ciliary muscle that focuses your eye and is the single most recommended habit against digital eye strain (computer vision syndrome). EyeHealth automates the rhythm, and its built-in guide covers the rest — blinking, screen distance, lighting, and when to see a doctor.
 
 ## Build from source
 
@@ -103,7 +103,7 @@ i18n/           Qt Linguist catalogs (tr) + tools/fill_tr.py translation table
 packaging/      make-portable.ps1 + Inno Setup script
 ```
 
-The scheduler is a pure state machine (`Working → OnBreak / Suppressed → Working`, plus `Paused`) with injectable clock and fullscreen probe — every transition is covered by Qt Test unit tests, including fullscreen policies and sleep detection.
+The scheduler is a pure state machine (`Working → OnBreak / Suppressed → Working`, plus `Paused`) with an injectable clock and fullscreen probe — every transition is covered by Qt Test unit tests, including all three fullscreen policies and sleep detection.
 
 ### Updating translations
 
@@ -123,41 +123,7 @@ lrelease i18n\eyehealth_tr.ts -qm i18n\eyehealth_tr.qm
 
 <div align="center">
 
-## Türkçe
-
-</div>
-
-**Windows için minimalist, yerel (native) göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile yazıldı — hızlı, küçük ve işinize karışmaz. 20-20-20 kuralını uygular: her 20 dakikada bir, ~6 metre uzaktaki bir şeye 20 saniye bakın.
-
-### Neden EyeHealth?
-
-Popüler mola uygulamalarının çoğu 150+ MB RAM tüketen Electron uygulamaları ve neredeyse hiçbiri asıl kritik anı yönetmiyor: **oyun, film veya sunum sırasında** mola vakti geldiğinde ne olacağı. EyeHealth ~30 MB RAM ile çalışır ve tam ekranda üç seçenek sunar: **sessizce ertele**, **sadece kısa bir bildirim sesi çal** (mola beklerken vaktin geldiğini duyarsın) veya **molayı yine de göster**.
-
-### Özellikler
-
-- ⏱ Özelleştirilebilir çalışma (10–60 dk + özel) ve mola (20 sn–5 dk + özel) süreleri
-- 🖥 Tam ekran algılama ve ilk açılış sihirbazında sorulan 3 davranış seçeneği
-- 🌒 Tüm monitörlerde yumuşak geçişli mola perdesi — geri sayım, göz egzersizi ipuçları, *Molayı atla* ve *+5 dakika*
-- 👁 Uygulama içi Göz Sağlığı Rehberi — ekran mesafesi, aydınlatma, göz kırpma, doktora gitme zamanı
-- 🔔 Sistem tepsisi, Windows ile başlatma, küçültülmüş başlatma
-- 🌍 Türkçe ve İngilizce — yeniden başlatmadan anında değişir
-- 😴 Uyku sonrası akıllı sayaç sıfırlama
-- ⚡ Yerel C++ — boşta ~%0 CPU, Electron yok
-
-### Kurulum
-
-- **Kurulum paketi:** [Releases](../../releases) sayfasından `EyeHealth-Setup-x.y.z.exe` — Türkçe kurulum, isteğe bağlı otomatik başlatma, temiz kaldırıcı
-- **Taşınabilir:** `EyeHealth-portable.zip` — istediğiniz yere açın (USB bellek dahil), `EyeHealth.exe` çalıştırın. Ayarlar exe'nin yanındaki `EyeHealth.ini` dosyasında tutulur, kayıt defterine dokunulmaz.
-
-### Kaynaktan derleme
-
-Yukarıdaki [Build from source](#build-from-source) bölümündeki adımlar geçerlidir (Qt 6.8 + MinGW 13.1). CLion ile açıldığında proje kutudan çıktığı gibi derlenir.
-
----
-
-<div align="center">
-
-**⭐ Gözlerine iyi bak — if EyeHealth helps you, a star helps others find it.**
+**⭐ If EyeHealth saves your eyes, a star helps others find it.**
 
 [MIT License](LICENSE) · Built with Qt 6 · No telemetry, no network calls, no nonsense
 
