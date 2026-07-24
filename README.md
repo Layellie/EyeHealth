@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/icon.png" width="96" alt="EyeHealth icon"/>
+<img src="docs/banner.png" alt="EyeHealth — a minimalist, native 20-20-20 break reminder for Windows, built with Qt 6"/>
 
 # EyeHealth
 
