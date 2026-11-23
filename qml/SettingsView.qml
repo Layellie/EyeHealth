@@ -35,9 +35,7 @@ Flickable {
         PillSelector {
             Layout.fillWidth: true
             model: [{ text: "English", value: "en" }, { text: "Türkçe", value: "tr" }]
-            currentValue: App.settings.language === ""
-                          ? (Qt.locale().name.startsWith("tr") ? "tr" : "en")
-                          : App.settings.language
+            currentValue: App.currentLanguage
             onPicked: v => App.setLanguage(v)
         }
 

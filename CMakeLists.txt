@@ -27,6 +27,7 @@ qt_add_executable(EyeHealth WIN32
     src/ui/AppController.cpp src/ui/AppController.h
     resources/app.rc
 )
+target_include_directories(EyeHealth PRIVATE src/ui)
 target_link_libraries(EyeHealth PRIVATE eyehealth_core
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg
     user32 shell32 winmm dwmapi)

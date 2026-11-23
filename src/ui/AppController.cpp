@@ -1,6 +1,7 @@
 #include "AppController.h"
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QJSEngine>
 #include <QQmlApplicationEngine>
 #include <QSystemTrayIcon>
 #include <QMenu>
@@ -12,6 +13,20 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "platform/win/WinFullscreenDetector.h"
+
+namespace {
+AppController *s_appInstance = nullptr;
+}
+
+void AppController::setInstance(AppController *instance) {
+    s_appInstance = instance;
+}
+
+AppController *AppController::create(QQmlEngine *, QJSEngine *) {
+    Q_ASSERT(s_appInstance != nullptr);
+    QJSEngine::setObjectOwnership(s_appInstance, QJSEngine::CppOwnership);
+    return s_appInstance;
+}
 
 AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     : QObject(parent), m_engine(engine),

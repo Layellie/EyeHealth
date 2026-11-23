@@ -2,18 +2,30 @@
 #include <QObject>
 #include <QByteArray>
 #include <QTranslator>
+#include <QtQml/qqmlregistration.h>
 #include <memory>
 #include "core/AppSettings.h"
 #include "core/BreakScheduler.h"
 #include "platform/FullscreenDetector.h"
 
+class QQmlEngine;
+class QJSEngine;
 class QQmlApplicationEngine;
 class QSystemTrayIcon;
 class QAction;
 class QMenu;
 
+struct AppSettingsForeign {
+    Q_GADGET
+    QML_FOREIGN(AppSettings)
+    QML_NAMED_ELEMENT(AppSettings)
+    QML_UNCREATABLE("Access via App.settings")
+};
+
 class AppController : public QObject {
     Q_OBJECT
+    QML_NAMED_ELEMENT(App)
+    QML_SINGLETON
     Q_PROPERTY(AppSettings *settings READ settings CONSTANT)
     Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY remainingChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
@@ -27,6 +39,9 @@ class AppController : public QObject {
 public:
     explicit AppController(QQmlApplicationEngine *engine, QObject *parent = nullptr);
     ~AppController() override;
+
+    static void setInstance(AppController *instance);
+    static AppController *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
 
     AppSettings *settings() { return &m_settings; }
     int remainingSeconds() const { return m_scheduler.remainingSeconds(); }

@@ -1,7 +1,6 @@
 #include <QApplication>
 #include <QAbstractNativeEventFilter>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 #include <QQuickStyle>
 #include <QIcon>
 #include <QTimer>
@@ -66,12 +65,12 @@ int main(int argc, char *argv[]) {
 
     QQmlApplicationEngine engine;
     AppController controller(&engine);
+    AppController::setInstance(&controller);
 
     SingleInstanceFilter singleInstanceFilter(showMsg, &controller);
     if (!isTestRun && showMsg != 0)
         app.installNativeEventFilter(&singleInstanceFilter);
 
-    engine.rootContext()->setContextProperty(QStringLiteral("App"), &controller);
     engine.loadFromModule("EyeHealth", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;

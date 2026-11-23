@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import EyeHealth
 
@@ -42,9 +41,7 @@ Item {
                 PillSelector {
                     Layout.alignment: Qt.AlignHCenter
                     model: [{ text: "English", value: "en" }, { text: "Türkçe", value: "tr" }]
-                    currentValue: App.settings.language === ""
-                                  ? (Qt.locale().name.startsWith("tr") ? "tr" : "en")
-                                  : App.settings.language
+                    currentValue: App.currentLanguage
                     onPicked: v => App.setLanguage(v)
                 }
                 Item { Layout.fillHeight: true }
