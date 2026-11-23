@@ -100,6 +100,17 @@ private slots:
         s.setIdleResetEnabled(false);
         QCOMPARE(s.idleResetEnabled(), false);
     }
+    void excludedAppsRoundTrip() {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath("excl.ini");
+        {
+            AppSettings s(ini);
+            QCOMPARE(s.excludedApps(), QString());
+            s.setExcludedApps("  zoom.exe, obs64.exe  ");
+        }
+        AppSettings s2(ini);
+        QCOMPARE(s2.excludedApps(), QStringLiteral("zoom.exe, obs64.exe"));
+    }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)
 #include "tst_appsettings.moc"

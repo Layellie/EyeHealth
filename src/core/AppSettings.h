@@ -15,6 +15,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool startMinimized READ startMinimized WRITE setStartMinimized NOTIFY startMinimizedChanged)
     Q_PROPERTY(bool idleResetEnabled READ idleResetEnabled WRITE setIdleResetEnabled NOTIFY idleResetEnabledChanged)
     Q_PROPERTY(int idleThresholdMinutes READ idleThresholdMinutes WRITE setIdleThresholdMinutes NOTIFY idleThresholdMinutesChanged)
+    Q_PROPERTY(QString excludedApps READ excludedApps WRITE setExcludedApps NOTIFY excludedAppsChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     explicit AppSettings(const QString &iniPath, QObject *parent = nullptr);
@@ -32,6 +33,7 @@ public:
     bool startMinimized() const;    void setStartMinimized(bool v);
     bool idleResetEnabled() const;  void setIdleResetEnabled(bool v);
     int idleThresholdMinutes() const; void setIdleThresholdMinutes(int v);
+    QString excludedApps() const;   void setExcludedApps(const QString &v);
 
 signals:
     void workMinutesChanged();
@@ -44,6 +46,7 @@ signals:
     void startMinimizedChanged();
     void idleResetEnabledChanged();
     void idleThresholdMinutesChanged();
+    void excludedAppsChanged();
 
 private:
     std::unique_ptr<QSettings> m_s;

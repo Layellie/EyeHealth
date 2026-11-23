@@ -47,6 +47,7 @@ bool AppSettings::hasStartWithWindowsSetting() const { return m_s->contains("sta
 bool AppSettings::startMinimized() const { return m_s->value("startMinimized", false).toBool(); }
 bool AppSettings::idleResetEnabled() const { return m_s->value("idleResetEnabled", true).toBool(); }
 int AppSettings::idleThresholdMinutes() const { return std::clamp(m_s->value("idleThresholdMinutes", 3).toInt(), kMinIdleMinutes, kMaxIdleMinutes); }
+QString AppSettings::excludedApps() const { return m_s->value("excludedApps").toString(); }
 
 void AppSettings::setWorkMinutes(int v)  { v = std::clamp(v, kMinWorkMinutes, kMaxWorkMinutes); if (workMinutes() == v) return;  m_s->setValue("workMinutes", v);  emit workMinutesChanged(); }
 void AppSettings::setBreakSeconds(int v) { v = std::clamp(v, kMinBreakSeconds, kMaxBreakSeconds); if (breakSeconds() == v) return; m_s->setValue("breakSeconds", v); emit breakSecondsChanged(); }
@@ -58,3 +59,4 @@ void AppSettings::setStartWithWindows(bool v) { if (startWithWindows() == v) ret
 void AppSettings::setStartMinimized(bool v) { if (startMinimized() == v) return; m_s->setValue("startMinimized", v); emit startMinimizedChanged(); }
 void AppSettings::setIdleResetEnabled(bool v) { if (idleResetEnabled() == v) return; m_s->setValue("idleResetEnabled", v); emit idleResetEnabledChanged(); }
 void AppSettings::setIdleThresholdMinutes(int v) { v = std::clamp(v, kMinIdleMinutes, kMaxIdleMinutes); if (idleThresholdMinutes() == v) return; m_s->setValue("idleThresholdMinutes", v); emit idleThresholdMinutesChanged(); }
+void AppSettings::setExcludedApps(const QString &v) { const QString trimmed = v.trimmed(); if (excludedApps() == trimmed) return; m_s->setValue("excludedApps", trimmed); emit excludedAppsChanged(); }

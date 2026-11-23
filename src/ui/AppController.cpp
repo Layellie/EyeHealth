@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QDir>
 #include <QLocale>
+#include <QRegularExpression>
 #include <QSettings>
 #include <algorithm>
 #include <windows.h>
@@ -54,11 +55,17 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
         m_scheduler.setIdleThresholdSeconds(
             m_settings.idleResetEnabled() ? m_settings.idleThresholdMinutes() * 60 : 0);
     };
+    auto syncExcluded = [this] {
+        const QStringList list = m_settings.excludedApps().split(
+            QRegularExpression(QStringLiteral("[,;\\n]")), Qt::SkipEmptyParts);
+        m_detector->setExcludedProcesses(list);
+    };
     connect(&m_settings, &AppSettings::workMinutesChanged, this, syncWork);
     connect(&m_settings, &AppSettings::breakSecondsChanged, this, syncBreak);
     connect(&m_settings, &AppSettings::fullscreenBehaviorChanged, this, syncFb);
     connect(&m_settings, &AppSettings::idleResetEnabledChanged, this, syncIdle);
     connect(&m_settings, &AppSettings::idleThresholdMinutesChanged, this, syncIdle);
+    connect(&m_settings, &AppSettings::excludedAppsChanged, this, syncExcluded);
     connect(&m_settings, &AppSettings::startWithWindowsChanged, this, [this] { applyAutostart(); });
     connect(&m_settings, &AppSettings::firstRunDoneChanged, this, [this] {
         if (m_settings.firstRunDone())
@@ -68,6 +75,7 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     syncBreak();
     syncFb();
     syncIdle();
+    syncExcluded();
 
     m_scheduler.setFullscreenCheck([this] { return m_detector->isFullscreenAppActive(); });
     m_scheduler.setIdleSecondsCheck(&WinTrayIcon::systemIdleSeconds);
