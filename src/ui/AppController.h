@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QByteArray>
 #include <QTranslator>
 #include <memory>
 #include "core/AppSettings.h"
@@ -15,15 +16,17 @@ class AppController : public QObject {
     Q_OBJECT
     Q_PROPERTY(AppSettings *settings READ settings CONSTANT)
     Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY remainingChanged)
-    Q_PROPERTY(double progress READ progress NOTIFY remainingChanged)
+    Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool onBreak READ onBreak NOTIFY stateChanged)
     Q_PROPERTY(bool paused READ paused NOTIFY stateChanged)
     Q_PROPERTY(bool suppressed READ suppressed NOTIFY stateChanged)
     Q_PROPERTY(bool startHidden READ startHidden CONSTANT)
+    Q_PROPERTY(QString currentLanguage READ currentLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
     Q_PROPERTY(QString testView READ testView CONSTANT)
 public:
     explicit AppController(QQmlApplicationEngine *engine, QObject *parent = nullptr);
+    ~AppController() override;
 
     AppSettings *settings() { return &m_settings; }
     int remainingSeconds() const { return m_scheduler.remainingSeconds(); }
@@ -32,6 +35,7 @@ public:
     bool paused() const { return m_scheduler.state() == BreakScheduler::State::Paused; }
     bool suppressed() const { return m_scheduler.state() == BreakScheduler::State::Suppressed; }
     bool startHidden() const { return m_startHidden; }
+    QString currentLanguage() const { return m_langInEffect; }
     QString appVersion() const;
     QString testView() const;
 
@@ -45,13 +49,16 @@ public:
 
 signals:
     void remainingChanged();
+    void progressChanged();
     void stateChanged();
+    void languageChanged();
     void showWindowRequested();
 
 private:
     void applyLanguage(const QString &code, bool persist);
     void setupTray();
     void retranslateTray();
+    void updateTrayTooltip();
     void playChime();
     void applyAutostart();
 
@@ -61,10 +68,12 @@ private:
     std::unique_ptr<FullscreenDetector> m_detector;
     QTranslator m_translator;
     QSystemTrayIcon *m_tray = nullptr;
-    QMenu *m_trayMenu = nullptr;
+    std::unique_ptr<QMenu> m_trayMenu;
     QAction *m_actShow = nullptr;
     QAction *m_actPause = nullptr;
     QAction *m_actQuit = nullptr;
+    QByteArray m_chimeWav;
+    QString m_lastTooltip;
     bool m_startHidden = false;
     QString m_langInEffect;
 };

@@ -3,7 +3,22 @@
 <context>
     <name>AppController</name>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="120" />
+        <location filename="../src/ui/AppController.cpp" line="156" />
+        <source>EyeHealth — paused</source>
+        <translation>EyeHealth — duraklatıldı</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="159" />
+        <source>EyeHealth — break (%1)</source>
+        <translation>EyeHealth — mola (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="162" />
+        <source>EyeHealth — waiting for fullscreen app</source>
+        <translation>EyeHealth — tam ekran uygulama bekleniyor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="165" />
         <source>EyeHealth — next break in %1</source>
         <translation>EyeHealth — sonraki mola: %1</translation>
     </message>

@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QLocale>
 #include <QSettings>
+#include <algorithm>
 #include <windows.h>
 #include <mmsystem.h>
 #include "platform/win/WinFullscreenDetector.h"
@@ -16,12 +17,19 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     : QObject(parent), m_engine(engine),
       m_detector(std::make_unique<WinFullscreenDetector>()) {
 
-    m_startHidden = QCoreApplication::arguments().contains(QStringLiteral("--minimized"))
+    const QStringList args = QCoreApplication::arguments();
+    m_startHidden = args.contains(QStringLiteral("--minimized"))
                     || (m_settings.startMinimized() && m_settings.firstRunDone());
 
     // settings -> scheduler
-    auto syncWork = [this] { m_scheduler.setWorkDuration(m_settings.workMinutes() * 60); };
-    auto syncBreak = [this] { m_scheduler.setBreakDuration(m_settings.breakSeconds()); };
+    auto syncWork = [this] {
+        m_scheduler.setWorkDuration(m_settings.workMinutes() * 60);
+        emit progressChanged();
+    };
+    auto syncBreak = [this] {
+        m_scheduler.setBreakDuration(m_settings.breakSeconds());
+        emit progressChanged();
+    };
     auto syncFb = [this] {
         m_scheduler.setBehavior(
             static_cast<BreakScheduler::FullscreenBehavior>(m_settings.fullscreenBehavior()));
@@ -30,14 +38,26 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     connect(&m_settings, &AppSettings::breakSecondsChanged, this, syncBreak);
     connect(&m_settings, &AppSettings::fullscreenBehaviorChanged, this, syncFb);
     connect(&m_settings, &AppSettings::startWithWindowsChanged, this, [this] { applyAutostart(); });
+    connect(&m_settings, &AppSettings::firstRunDoneChanged, this, [this] {
+        if (m_settings.firstRunDone())
+            m_scheduler.start();
+    });
     syncWork();
     syncBreak();
     syncFb();
 
     m_scheduler.setFullscreenCheck([this] { return m_detector->isFullscreenAppActive(); });
 
-    connect(&m_scheduler, &BreakScheduler::remainingChanged, this, &AppController::remainingChanged);
-    connect(&m_scheduler, &BreakScheduler::stateChanged, this, &AppController::stateChanged);
+    connect(&m_scheduler, &BreakScheduler::remainingChanged, this, [this] {
+        emit remainingChanged();
+        emit progressChanged();
+        updateTrayTooltip();
+    });
+    connect(&m_scheduler, &BreakScheduler::stateChanged, this, [this] {
+        emit stateChanged();
+        emit progressChanged();
+        retranslateTray();
+    });
     connect(&m_scheduler, &BreakScheduler::chimeRequested, this, [this] { playChime(); });
     connect(&m_scheduler, &BreakScheduler::breakStarted, this, [this] {
         if (m_settings.chimeEnabled()) playChime();
@@ -51,13 +71,21 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
 
     setupTray();
     applyAutostart();
-    m_scheduler.start();
+
+    if (m_settings.firstRunDone() || args.contains(QStringLiteral("--test-break")))
+        m_scheduler.start();
+}
+
+AppController::~AppController() {
+    // Stop any async sound playback before m_chimeWav is destroyed.
+    PlaySoundW(nullptr, nullptr, 0);
 }
 
 double AppController::progress() const {
-    const int total = onBreak() ? m_scheduler.breakDuration() : m_scheduler.workDuration();
+    const int total = m_scheduler.phaseTotalSeconds();
     if (total <= 0) return 0.0;
-    return 1.0 - static_cast<double>(m_scheduler.remainingSeconds()) / total;
+    const double raw = 1.0 - static_cast<double>(m_scheduler.remainingSeconds()) / total;
+    return std::clamp(raw, 0.0, 1.0);
 }
 
 QString AppController::appVersion() const { return QCoreApplication::applicationVersion(); }
@@ -73,7 +101,6 @@ QString AppController::testView() const {
 void AppController::togglePause() {
     if (paused()) m_scheduler.resume();
     else m_scheduler.pause();
-    retranslateTray();
 }
 void AppController::breakNow() { m_scheduler.beginBreakNow(); }
 void AppController::skipBreak() { m_scheduler.skipBreak(); }
@@ -81,6 +108,7 @@ void AppController::postponeBreak() { m_scheduler.postpone(300); }
 void AppController::quitApp() { QCoreApplication::quit(); }
 
 QString AppController::formatTime(int seconds) const {
+    seconds = std::max(0, seconds);
     const int m = seconds / 60, s = seconds % 60;
     return QStringLiteral("%1:%2").arg(m, 2, 10, QLatin1Char('0')).arg(s, 2, 10, QLatin1Char('0'));
 }
@@ -99,6 +127,7 @@ void AppController::applyLanguage(const QString &code, bool persist) {
     }
     m_langInEffect = code;
     if (persist) m_settings.setLanguage(code);
+    emit languageChanged();
     if (m_engine) m_engine->retranslate();
     retranslateTray();
 }
@@ -106,18 +135,15 @@ void AppController::applyLanguage(const QString &code, bool persist) {
 void AppController::setupTray() {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) return;
     m_tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/eye.svg")), this);
-    m_trayMenu = new QMenu;
+    m_trayMenu = std::make_unique<QMenu>();
     m_actShow = m_trayMenu->addAction(QString(), this, [this] { emit showWindowRequested(); });
     m_actPause = m_trayMenu->addAction(QString(), this, [this] { togglePause(); });
     m_trayMenu->addSeparator();
     m_actQuit = m_trayMenu->addAction(QString(), this, [this] { quitApp(); });
-    m_tray->setContextMenu(m_trayMenu);
+    m_tray->setContextMenu(m_trayMenu.get());
     connect(m_tray, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason r) {
         if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick)
             emit showWindowRequested();
-    });
-    connect(&m_scheduler, &BreakScheduler::remainingChanged, this, [this] {
-        m_tray->setToolTip(tr("EyeHealth — next break in %1").arg(formatTime(remainingSeconds())));
     });
     retranslateTray();
     m_tray->show();
@@ -128,16 +154,38 @@ void AppController::retranslateTray() {
     m_actShow->setText(tr("Open EyeHealth"));
     m_actPause->setText(paused() ? tr("Resume") : tr("Pause"));
     m_actQuit->setText(tr("Quit"));
+    updateTrayTooltip();
+}
+
+void AppController::updateTrayTooltip() {
+    if (!m_tray) return;
+    QString tip;
+    switch (m_scheduler.state()) {
+    case BreakScheduler::State::Paused:
+        tip = tr("EyeHealth — paused");
+        break;
+    case BreakScheduler::State::OnBreak:
+        tip = tr("EyeHealth — break (%1)").arg(formatTime(remainingSeconds()));
+        break;
+    case BreakScheduler::State::Suppressed:
+        tip = tr("EyeHealth — waiting for fullscreen app");
+        break;
+    case BreakScheduler::State::Working:
+        tip = tr("EyeHealth — next break in %1").arg(formatTime(remainingSeconds()));
+        break;
+    }
+    if (tip == m_lastTooltip) return;
+    m_lastTooltip = tip;
+    m_tray->setToolTip(tip);
 }
 
 void AppController::playChime() {
-    static QByteArray wav;
-    if (wav.isEmpty()) {
+    if (m_chimeWav.isEmpty()) {
         QFile f(QStringLiteral(":/sounds/chime.wav"));
-        if (f.open(QIODevice::ReadOnly)) wav = f.readAll();
+        if (f.open(QIODevice::ReadOnly)) m_chimeWav = f.readAll();
     }
-    if (!wav.isEmpty())
-        PlaySoundW(reinterpret_cast<LPCWSTR>(wav.constData()), nullptr,
+    if (!m_chimeWav.isEmpty())
+        PlaySoundW(reinterpret_cast<LPCWSTR>(m_chimeWav.constData()), nullptr,
                    SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
 }
 
