@@ -34,6 +34,7 @@ class AppController : public QObject {
     Q_PROPERTY(bool paused READ paused NOTIFY stateChanged)
     Q_PROPERTY(bool suppressed READ suppressed NOTIFY stateChanged)
     Q_PROPERTY(bool startHidden READ startHidden CONSTANT)
+    Q_PROPERTY(bool portable READ isPortable CONSTANT)
     Q_PROPERTY(QString currentLanguage READ currentLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
     Q_PROPERTY(QString testView READ testView CONSTANT)
@@ -51,6 +52,7 @@ public:
     bool paused() const { return m_scheduler.state() == BreakScheduler::State::Paused; }
     bool suppressed() const { return m_scheduler.state() == BreakScheduler::State::Suppressed; }
     bool startHidden() const { return m_startHidden; }
+    bool isPortable() const { return AppSettings::isPortable(); }
     QString currentLanguage() const { return m_langInEffect; }
     QString appVersion() const;
     QString testView() const;

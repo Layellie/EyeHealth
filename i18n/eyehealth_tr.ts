@@ -441,9 +441,14 @@
         <translation>Mola başlarken ses çal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="86" />
+        <location filename="../qml/SettingsView.qml" line="87" />
         <source>Start with Windows</source>
         <translation>Windows ile başlat</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="96" />
+        <source>Disabled in portable mode</source>
+        <translation>Taşınabilir modda devre dışı</translation>
     </message>
     <message>
         <location filename="../qml/SettingsView.qml" line="92" />

@@ -79,11 +79,25 @@ Flickable {
             checked: App.settings.chimeEnabled
             onToggled: App.settings.chimeEnabled = checked
         }
-        AppSwitch {
+        ColumnLayout {
             Layout.fillWidth: true
-            text: qsTr("Start with Windows")
-            checked: App.settings.startWithWindows
-            onToggled: App.settings.startWithWindows = checked
+            spacing: 2
+            AppSwitch {
+                Layout.fillWidth: true
+                text: qsTr("Start with Windows")
+                enabled: !App.portable
+                opacity: enabled ? 1.0 : 0.45
+                checked: !App.portable && App.settings.startWithWindows
+                onToggled: App.settings.startWithWindows = checked
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: App.portable
+                text: qsTr("Disabled in portable mode")
+                color: Theme.textDim
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
         }
         AppSwitch {
             Layout.fillWidth: true
