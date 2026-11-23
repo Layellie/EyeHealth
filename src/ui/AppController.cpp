@@ -221,7 +221,10 @@ void AppController::quitApp() {
         m_quitting = true;
         emit quittingChanged();
     }
-    QCoreApplication::quit();
+    QTimer::singleShot(0, this, [this] {
+        m_engine.reset();
+        QCoreApplication::quit();
+    });
 }
 
 QString AppController::formatTime(int seconds) const {

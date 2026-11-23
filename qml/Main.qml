@@ -32,6 +32,7 @@ ApplicationWindow {
     }
 
     onVisibleChanged: {
+        if (App.quitting) return
         App.setMainWindowVisible(visible)
         if (!visible)
             App.releaseWindowResources(win)
