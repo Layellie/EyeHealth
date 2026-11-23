@@ -81,6 +81,13 @@ private slots:
         s.setFullscreenBehavior(42);
         QCOMPARE(s.fullscreenBehavior(), 2);
     }
+    void detectsExplicitStartWithWindowsKey() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("autostart.ini"));
+        QCOMPARE(s.hasStartWithWindowsSetting(), false);
+        s.setStartWithWindows(true);
+        QCOMPARE(s.hasStartWithWindowsSetting(), true);
+    }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)
 #include "tst_appsettings.moc"

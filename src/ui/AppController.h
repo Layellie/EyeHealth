@@ -60,6 +60,7 @@ private:
     void retranslateTray();
     void updateTrayTooltip();
     void playChime();
+    void syncAutostartOnStartup();
     void applyAutostart();
 
     QQmlApplicationEngine *m_engine;

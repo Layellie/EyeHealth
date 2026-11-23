@@ -41,6 +41,7 @@ int AppSettings::fullscreenBehavior() const { return std::clamp(m_s->value("full
 bool AppSettings::chimeEnabled() const { return m_s->value("chimeEnabled", true).toBool(); }
 bool AppSettings::firstRunDone() const { return m_s->value("firstRunDone", false).toBool(); }
 bool AppSettings::startWithWindows() const { return m_s->value("startWithWindows", false).toBool(); }
+bool AppSettings::hasStartWithWindowsSetting() const { return m_s->contains("startWithWindows"); }
 bool AppSettings::startMinimized() const { return m_s->value("startMinimized", false).toBool(); }
 
 void AppSettings::setWorkMinutes(int v)  { v = std::clamp(v, kMinWorkMinutes, kMaxWorkMinutes); if (workMinutes() == v) return;  m_s->setValue("workMinutes", v);  emit workMinutesChanged(); }

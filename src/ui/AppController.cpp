@@ -70,7 +70,7 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     applyLanguage(lang, false);
 
     setupTray();
-    applyAutostart();
+    syncAutostartOnStartup();
 
     if (m_settings.firstRunDone() || args.contains(QStringLiteral("--test-break")))
         m_scheduler.start();
@@ -189,15 +189,32 @@ void AppController::playChime() {
                    SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
 }
 
+void AppController::syncAutostartOnStartup() {
+    if (AppSettings::isPortable()) return;
+    if (!m_settings.hasStartWithWindowsSetting()) {
+        QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"),
+                      QSettings::NativeFormat);
+        if (run.contains(QStringLiteral("EyeHealth"))) {
+            // Preserve the Run entry created by the installer on first launch.
+            m_settings.setStartWithWindows(true);
+            return;
+        }
+    }
+    applyAutostart();
+}
+
 void AppController::applyAutostart() {
+    if (AppSettings::isPortable()) return;
     QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"),
                   QSettings::NativeFormat);
+    const QString key = QStringLiteral("EyeHealth");
     if (m_settings.startWithWindows()) {
         const QString cmd = QLatin1Char('"')
                             + QDir::toNativeSeparators(QCoreApplication::applicationFilePath())
                             + QStringLiteral("\" --minimized");
-        run.setValue(QStringLiteral("EyeHealth"), cmd);
-    } else {
-        run.remove(QStringLiteral("EyeHealth"));
+        if (run.value(key).toString() != cmd)
+            run.setValue(key, cmd);
+    } else if (run.contains(key)) {
+        run.remove(key);
     }
 }

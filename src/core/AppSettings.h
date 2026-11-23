@@ -26,6 +26,7 @@ public:
     bool chimeEnabled() const;      void setChimeEnabled(bool v);
     bool firstRunDone() const;      void setFirstRunDone(bool v);
     bool startWithWindows() const;  void setStartWithWindows(bool v);
+    bool hasStartWithWindowsSetting() const;
     bool startMinimized() const;    void setStartMinimized(bool v);
 
 signals:
