@@ -111,6 +111,19 @@ private slots:
         AppSettings s2(ini);
         QCOMPARE(s2.excludedApps(), QStringLiteral("zoom.exe, obs64.exe"));
     }
+    void dailyStatsResetAcrossDates() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("stats.ini"));
+        const QDate day1(2026, 11, 23);
+        const QDate day2(2026, 11, 24);
+        QCOMPARE(s.completedBreaksForDate(day1), 0);
+        s.recordCompletedBreak(day1);
+        s.recordCompletedBreak(day1);
+        QCOMPARE(s.completedBreaksForDate(day1), 2);
+        QCOMPARE(s.completedBreaksForDate(day2), 0);
+        s.recordCompletedBreak(day2);
+        QCOMPARE(s.completedBreaksForDate(day2), 1);
+    }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)
 #include "tst_appsettings.moc"

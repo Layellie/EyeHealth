@@ -21,6 +21,7 @@ public:
     void setFullscreenCheck(std::function<bool()> fn);
     void setIdleSecondsCheck(std::function<int()> fn);
     void setIdleThresholdSeconds(int seconds);
+    void setPreBreakWarningSeconds(int seconds);
     void setClock(std::function<qint64()> nowMs);
 
     int remainingSeconds() const { return m_remaining; }
@@ -28,6 +29,7 @@ public:
     int workDuration() const { return m_workSec; }
     int breakDuration() const { return m_breakSec; }
     int phaseTotalSeconds() const { return m_phaseTotalSec; }
+    bool preBreakWarningActive() const { return m_preBreakActive; }
 
 public slots:
     void start();
@@ -46,13 +48,16 @@ signals:
     void stateChanged();
     void breakStarted();
     void breakEnded();
+    void breakCompleted();
     void chimeRequested();
+    void preBreakWarningChanged();
 
 private:
     void setState(State s);
     void setRemaining(int r);
+    void setPreBreakActive(bool active);
     void beginBreak();
-    void endBreak();
+    void endBreak(bool completed = false);
     void enterSuppressed();
     void resetClockAnchor();
     bool fullscreenActive() const;
@@ -70,8 +75,10 @@ private:
     qint64 m_accumMs = 0;
     qint64 m_lockStartMs = 0;
     int m_idleThresholdSec = 0;
+    int m_preBreakWarnSec = 0;
     bool m_hasLastTick = false;
     bool m_sessionLocked = false;
+    bool m_preBreakActive = false;
     std::function<bool()> m_isFullscreen;
     std::function<int()> m_idleSeconds;
     std::function<qint64()> m_nowMs;

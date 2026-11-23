@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QDate>
 #include <QSettings>
 #include <memory>
 
@@ -16,6 +17,9 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool idleResetEnabled READ idleResetEnabled WRITE setIdleResetEnabled NOTIFY idleResetEnabledChanged)
     Q_PROPERTY(int idleThresholdMinutes READ idleThresholdMinutes WRITE setIdleThresholdMinutes NOTIFY idleThresholdMinutesChanged)
     Q_PROPERTY(QString excludedApps READ excludedApps WRITE setExcludedApps NOTIFY excludedAppsChanged)
+    Q_PROPERTY(bool preBreakNoticeEnabled READ preBreakNoticeEnabled WRITE setPreBreakNoticeEnabled NOTIFY preBreakNoticeEnabledChanged)
+    Q_PROPERTY(bool strictMode READ strictMode WRITE setStrictMode NOTIFY strictModeChanged)
+    Q_PROPERTY(int completedBreaksToday READ completedBreaksToday NOTIFY completedBreaksTodayChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     explicit AppSettings(const QString &iniPath, QObject *parent = nullptr);
@@ -34,6 +38,11 @@ public:
     bool idleResetEnabled() const;  void setIdleResetEnabled(bool v);
     int idleThresholdMinutes() const; void setIdleThresholdMinutes(int v);
     QString excludedApps() const;   void setExcludedApps(const QString &v);
+    bool preBreakNoticeEnabled() const; void setPreBreakNoticeEnabled(bool v);
+    bool strictMode() const;        void setStrictMode(bool v);
+    int completedBreaksToday() const;
+    int completedBreaksForDate(const QDate &date) const;
+    void recordCompletedBreak(const QDate &today = QDate::currentDate());
 
 signals:
     void workMinutesChanged();
@@ -47,6 +56,9 @@ signals:
     void idleResetEnabledChanged();
     void idleThresholdMinutesChanged();
     void excludedAppsChanged();
+    void preBreakNoticeEnabledChanged();
+    void strictModeChanged();
+    void completedBreaksTodayChanged();
 
 private:
     std::unique_ptr<QSettings> m_s;

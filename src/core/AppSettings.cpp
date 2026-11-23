@@ -48,6 +48,23 @@ bool AppSettings::startMinimized() const { return m_s->value("startMinimized", f
 bool AppSettings::idleResetEnabled() const { return m_s->value("idleResetEnabled", true).toBool(); }
 int AppSettings::idleThresholdMinutes() const { return std::clamp(m_s->value("idleThresholdMinutes", 3).toInt(), kMinIdleMinutes, kMaxIdleMinutes); }
 QString AppSettings::excludedApps() const { return m_s->value("excludedApps").toString(); }
+bool AppSettings::preBreakNoticeEnabled() const { return m_s->value("preBreakNoticeEnabled", true).toBool(); }
+bool AppSettings::strictMode() const { return m_s->value("strictMode", false).toBool(); }
+int AppSettings::completedBreaksToday() const {
+    return completedBreaksForDate(QDate::currentDate());
+}
+int AppSettings::completedBreaksForDate(const QDate &date) const {
+    if (m_s->value("statsDate").toString() != date.toString(Qt::ISODate))
+        return 0;
+    return std::max(0, m_s->value("completedBreaksToday", 0).toInt());
+}
+void AppSettings::recordCompletedBreak(const QDate &today) {
+    const QString keyDate = today.toString(Qt::ISODate);
+    const int count = completedBreaksForDate(today) + 1;
+    m_s->setValue("statsDate", keyDate);
+    m_s->setValue("completedBreaksToday", count);
+    emit completedBreaksTodayChanged();
+}
 
 void AppSettings::setWorkMinutes(int v)  { v = std::clamp(v, kMinWorkMinutes, kMaxWorkMinutes); if (workMinutes() == v) return;  m_s->setValue("workMinutes", v);  emit workMinutesChanged(); }
 void AppSettings::setBreakSeconds(int v) { v = std::clamp(v, kMinBreakSeconds, kMaxBreakSeconds); if (breakSeconds() == v) return; m_s->setValue("breakSeconds", v); emit breakSecondsChanged(); }
@@ -60,3 +77,5 @@ void AppSettings::setStartMinimized(bool v) { if (startMinimized() == v) return;
 void AppSettings::setIdleResetEnabled(bool v) { if (idleResetEnabled() == v) return; m_s->setValue("idleResetEnabled", v); emit idleResetEnabledChanged(); }
 void AppSettings::setIdleThresholdMinutes(int v) { v = std::clamp(v, kMinIdleMinutes, kMaxIdleMinutes); if (idleThresholdMinutes() == v) return; m_s->setValue("idleThresholdMinutes", v); emit idleThresholdMinutesChanged(); }
 void AppSettings::setExcludedApps(const QString &v) { const QString trimmed = v.trimmed(); if (excludedApps() == trimmed) return; m_s->setValue("excludedApps", trimmed); emit excludedAppsChanged(); }
+void AppSettings::setPreBreakNoticeEnabled(bool v) { if (preBreakNoticeEnabled() == v) return; m_s->setValue("preBreakNoticeEnabled", v); emit preBreakNoticeEnabledChanged(); }
+void AppSettings::setStrictMode(bool v) { if (strictMode() == v) return; m_s->setValue("strictMode", v); emit strictModeChanged(); }

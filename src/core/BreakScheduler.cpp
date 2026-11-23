@@ -32,6 +32,11 @@ void BreakScheduler::setRemaining(int r) {
     m_remaining = r;
     emit remainingChanged();
 }
+void BreakScheduler::setPreBreakActive(bool active) {
+    if (m_preBreakActive == active) return;
+    m_preBreakActive = active;
+    emit preBreakWarningChanged();
+}
 void BreakScheduler::resetClockAnchor() {
     m_lastTickMs = now();
     m_hasLastTick = true;
@@ -43,6 +48,7 @@ void BreakScheduler::setWorkDuration(int seconds) {
     m_workSec = seconds;
     if (m_state == State::Working) {
         m_phaseTotalSec = seconds;
+        setPreBreakActive(false);
         setRemaining(seconds);
         if (m_timer->isActive()) {
             resetClockAnchor();
@@ -62,10 +68,16 @@ void BreakScheduler::setBehavior(FullscreenBehavior b) { m_behavior = b; }
 void BreakScheduler::setFullscreenCheck(std::function<bool()> fn) { m_isFullscreen = std::move(fn); }
 void BreakScheduler::setIdleSecondsCheck(std::function<int()> fn) { m_idleSeconds = std::move(fn); }
 void BreakScheduler::setIdleThresholdSeconds(int seconds) { m_idleThresholdSec = std::max(0, seconds); }
+void BreakScheduler::setPreBreakWarningSeconds(int seconds) {
+    m_preBreakWarnSec = std::max(0, seconds);
+    if (m_preBreakWarnSec == 0)
+        setPreBreakActive(false);
+}
 void BreakScheduler::setClock(std::function<qint64()> nowMs) { m_nowMs = std::move(nowMs); }
 
 void BreakScheduler::start() {
     m_phaseTotalSec = m_workSec;
+    setPreBreakActive(false);
     setState(State::Working);
     setRemaining(m_workSec);
     resetClockAnchor();
@@ -75,6 +87,7 @@ void BreakScheduler::start() {
 void BreakScheduler::pause() {
     if (m_state == State::Paused) return;
     m_beforePause = m_state;
+    setPreBreakActive(false);
     m_timer->stop();
     setState(State::Paused);
 }
@@ -87,10 +100,12 @@ void BreakScheduler::resume() {
 }
 void BreakScheduler::skipBreak() { postpone(m_workSec); }
 void BreakScheduler::postpone(int seconds) {
-    if (m_state != State::OnBreak && m_state != State::Suppressed) return;
+    const bool fromPreBreak = (m_state == State::Working && m_preBreakActive);
+    if (m_state != State::OnBreak && m_state != State::Suppressed && !fromPreBreak) return;
     seconds = std::max(1, seconds);
     const bool wasBreak = (m_state == State::OnBreak);
     m_phaseTotalSec = seconds;
+    setPreBreakActive(false);
     setState(State::Working);
     setRemaining(seconds);
     resetClockAnchor();
@@ -105,8 +120,9 @@ void BreakScheduler::onSessionLocked() {
     if (m_sessionLocked) return;
     m_sessionLocked = true;
     m_lockStartMs = now();
+    setPreBreakActive(false);
     if (m_state == State::OnBreak)
-        endBreak();
+        endBreak(false);
     m_timer->stop();
 }
 void BreakScheduler::onSessionUnlocked() {
@@ -116,6 +132,7 @@ void BreakScheduler::onSessionUnlocked() {
     const qint64 lockedSec = std::max<qint64>(0, (now() - m_lockStartMs) / 1000);
     if (lockedSec >= m_breakSec && (m_state == State::Working || m_state == State::Suppressed)) {
         m_phaseTotalSec = m_workSec;
+        setPreBreakActive(false);
         setState(State::Working);
         setRemaining(m_workSec);
     }
@@ -125,8 +142,9 @@ void BreakScheduler::onSessionUnlocked() {
 }
 void BreakScheduler::onSystemResumed() {
     if (m_state == State::Paused) return;
+    setPreBreakActive(false);
     if (m_state == State::OnBreak) {
-        endBreak();
+        endBreak(false);
         if (m_sessionLocked) m_timer->stop();
         return;
     }
@@ -140,6 +158,7 @@ void BreakScheduler::onSystemResumed() {
 }
 void BreakScheduler::beginBreak() {
     m_phaseTotalSec = m_breakSec;
+    setPreBreakActive(false);
     setState(State::OnBreak);
     setRemaining(m_breakSec);
     resetClockAnchor();
@@ -147,16 +166,19 @@ void BreakScheduler::beginBreak() {
     if (m_timer->isActive()) m_timer->start();
     emit breakStarted();
 }
-void BreakScheduler::endBreak() {
+void BreakScheduler::endBreak(bool completed) {
     m_phaseTotalSec = m_workSec;
+    setPreBreakActive(false);
     setState(State::Working);
     setRemaining(m_workSec);
     resetClockAnchor();
     m_timer->setInterval(kTickIntervalMs);
     if (m_timer->isActive()) m_timer->start();
     emit breakEnded();
+    if (completed) emit breakCompleted();
 }
 void BreakScheduler::enterSuppressed() {
+    setPreBreakActive(false);
     setState(State::Suppressed);
     m_timer->setInterval(kSuppressedPollIntervalMs);
     if (m_timer->isActive()) m_timer->start();
@@ -172,11 +194,12 @@ void BreakScheduler::tick() {
 
     if (delta > kSleepGapMs) {
         m_accumMs = 0;
+        setPreBreakActive(false);
         if (m_state == State::Working) {
             m_phaseTotalSec = m_workSec;
             setRemaining(m_workSec);
         } else if (m_state == State::OnBreak) {
-            endBreak();
+            endBreak(false);
         } else if (m_state == State::Suppressed) {
             m_phaseTotalSec = m_workSec;
             setState(State::Working);
@@ -192,6 +215,7 @@ void BreakScheduler::tick() {
         m_idleSeconds() >= m_idleThresholdSec) {
         m_accumMs = 0;
         m_phaseTotalSec = m_workSec;
+        setPreBreakActive(false);
         if (m_state == State::Suppressed) {
             setState(State::Working);
             m_timer->setInterval(kTickIntervalMs);
@@ -221,11 +245,14 @@ void BreakScheduler::tick() {
                 if (m_behavior == FullscreenBehavior::SoundOnly) emit chimeRequested();
                 enterSuppressed();
             }
+        } else if (m_preBreakWarnSec > 0 && m_remaining <= m_preBreakWarnSec && !m_preBreakActive) {
+            if (!fullscreenActive() || m_behavior == FullscreenBehavior::ShowAnyway)
+                setPreBreakActive(true);
         }
         break;
     case State::OnBreak:
         setRemaining(std::max(0, m_remaining - elapsedSec));
-        if (m_remaining <= 0) endBreak();
+        if (m_remaining <= 0) endBreak(true);
         break;
     case State::Suppressed:
     case State::Paused:

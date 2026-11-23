@@ -367,6 +367,53 @@ private slots:
         QCOMPARE(b->state(), S::Paused);
         QCOMPARE(b->remainingSeconds(), 550);
     }
+    void preBreakWarningTriggersPostponesAndSkipsFullscreen() {
+        auto *b = make(30, 5);
+        b->setPreBreakWarningSeconds(15);
+        QSignalSpy warnSpy(b, &BreakScheduler::preBreakWarningChanged);
+
+        ticks(*b, 14); // remaining = 16
+        QCOMPARE(b->preBreakWarningActive(), false);
+        QCOMPARE(warnSpy.count(), 0);
+
+        b->tick(); // remaining = 15 -> warning turns on
+        QCOMPARE(b->preBreakWarningActive(), true);
+        QCOMPARE(warnSpy.count(), 1);
+
+        // Postponing during pre-break warning works and clears warning
+        b->postpone(300);
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 300);
+        QCOMPARE(b->preBreakWarningActive(), false);
+        QCOMPARE(warnSpy.count(), 2);
+
+        // Fullscreen active (Postpone behavior) suppresses pre-break warning
+        auto *b2 = make(20, 5);
+        b2->setPreBreakWarningSeconds(15);
+        b2->setFullscreenCheck([] { return true; });
+        ticks(*b2, 10); // remaining = 10
+        QCOMPARE(b2->preBreakWarningActive(), false);
+    }
+    void breakCompletedOnlyEmitsOnNaturalCompletion() {
+        auto *b = make(10, 5);
+        QSignalSpy completed(b, &BreakScheduler::breakCompleted);
+
+        // Skipped break must not count as completed
+        b->beginBreakNow();
+        b->skipBreak();
+        QCOMPARE(completed.count(), 0);
+
+        // Postponed break must not count as completed
+        b->beginBreakNow();
+        b->postpone(60);
+        QCOMPARE(completed.count(), 0);
+
+        // Natural break completion counts
+        b->beginBreakNow();
+        ticks(*b, 5);
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(completed.count(), 1);
+    }
     void changingWorkDurationRestartsCountdown() {
         auto *b = make();
         ticks(*b, 4);
