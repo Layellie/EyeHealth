@@ -1,7 +1,9 @@
 #pragma once
 #include <QObject>
 #include <QByteArray>
+#include <QQmlApplicationEngine>
 #include <QQuickWindow>
+#include <QTimer>
 #include <QTranslator>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
@@ -11,7 +13,6 @@
 
 class QQmlEngine;
 class QJSEngine;
-class QQmlApplicationEngine;
 class WinTrayIcon;
 
 struct AppSettingsForeign {
@@ -34,16 +35,20 @@ class AppController : public QObject {
     Q_PROPERTY(bool preBreakWarning READ preBreakWarning NOTIFY preBreakWarningChanged)
     Q_PROPERTY(bool quitting READ quitting NOTIFY quittingChanged)
     Q_PROPERTY(bool startHidden READ startHidden CONSTANT)
+    Q_PROPERTY(bool showMainOnLoad READ showMainOnLoad CONSTANT)
     Q_PROPERTY(bool portable READ isPortable CONSTANT)
     Q_PROPERTY(QString currentLanguage READ currentLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
     Q_PROPERTY(QString testView READ testView CONSTANT)
 public:
-    explicit AppController(QQmlApplicationEngine *engine, QObject *parent = nullptr);
+    explicit AppController(QObject *parent = nullptr);
     ~AppController() override;
 
     static void setInstance(AppController *instance);
     static AppController *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
+
+    bool ensureUiLoaded(bool showMainWindow);
+    void trimWorkingSet() const;
 
     AppSettings *settings() { return &m_settings; }
     int remainingSeconds() const { return m_scheduler.remainingSeconds(); }
@@ -54,6 +59,7 @@ public:
     bool preBreakWarning() const { return m_scheduler.preBreakWarningActive(); }
     bool quitting() const { return m_quitting; }
     bool startHidden() const { return m_startHidden; }
+    bool showMainOnLoad() const { return m_showMainOnLoad; }
     bool isPortable() const { return AppSettings::isPortable(); }
     QString currentLanguage() const { return m_langInEffect; }
     QString appVersion() const;
@@ -67,7 +73,8 @@ public:
     Q_INVOKABLE void quitApp();
     Q_INVOKABLE QString formatTime(int seconds) const;
     Q_INVOKABLE void releaseWindowResources(QQuickWindow *window) const;
-    void requestShowWindow() { emit showWindowRequested(); }
+    Q_INVOKABLE void setMainWindowVisible(bool visible);
+    void requestShowWindow();
 
 signals:
     void remainingChanged();
@@ -86,16 +93,21 @@ private:
     void playChime();
     void syncAutostartOnStartup();
     void applyAutostart();
+    void scheduleUiUnloadIfIdle();
+    void unloadUiIfIdle();
 
-    QQmlApplicationEngine *m_engine;
+    std::unique_ptr<QQmlApplicationEngine> m_engine;
     AppSettings m_settings;
     BreakScheduler m_scheduler;
     std::unique_ptr<FullscreenDetector> m_detector;
     QTranslator m_translator;
     WinTrayIcon *m_tray = nullptr;
+    QTimer m_unloadTimer;
     QByteArray m_chimeWav;
     QString m_lastTooltip;
     bool m_startHidden = false;
+    bool m_showMainOnLoad = true;
+    bool m_mainWindowVisible = false;
     bool m_quitting = false;
     QString m_langInEffect;
 };

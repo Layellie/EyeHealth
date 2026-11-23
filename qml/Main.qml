@@ -9,10 +9,12 @@ ApplicationWindow {
     height: 600
     minimumWidth: 380
     minimumHeight: 600
-    visible: !App.startHidden
+    visible: App.showMainOnLoad
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
     title: "EyeHealth"
+
+    Component.onCompleted: App.setMainWindowVisible(visible)
 
     function showApp() {
         if (win.visibility === Window.Minimized)
@@ -30,6 +32,7 @@ ApplicationWindow {
     }
 
     onVisibleChanged: {
+        App.setMainWindowVisible(visible)
         if (!visible)
             App.releaseWindowResources(win)
     }

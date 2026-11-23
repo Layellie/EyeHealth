@@ -30,9 +30,13 @@ AppController *AppController::create(QQmlEngine *, QJSEngine *) {
     return s_appInstance;
 }
 
-AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
-    : QObject(parent), m_engine(engine),
+AppController::AppController(QObject *parent)
+    : QObject(parent),
       m_detector(std::make_unique<WinFullscreenDetector>()) {
+
+    m_unloadTimer.setSingleShot(true);
+    m_unloadTimer.setInterval(15'000);
+    connect(&m_unloadTimer, &QTimer::timeout, this, &AppController::unloadUiIfIdle);
 
     const QStringList args = QCoreApplication::arguments();
     m_startHidden = args.contains(QStringLiteral("--minimized"))
@@ -91,12 +95,21 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
         updateTrayTooltip();
     });
     connect(&m_scheduler, &BreakScheduler::stateChanged, this, [this] {
+        if (onBreak())
+            ensureUiLoaded(false);
         emit stateChanged();
         emit progressChanged();
         retranslateTray();
+        if (!onBreak())
+            scheduleUiUnloadIfIdle();
     });
-    connect(&m_scheduler, &BreakScheduler::preBreakWarningChanged,
-            this, &AppController::preBreakWarningChanged);
+    connect(&m_scheduler, &BreakScheduler::preBreakWarningChanged, this, [this] {
+        if (preBreakWarning())
+            ensureUiLoaded(false);
+        emit preBreakWarningChanged();
+        if (!preBreakWarning())
+            scheduleUiUnloadIfIdle();
+    });
     connect(&m_scheduler, &BreakScheduler::breakCompleted, this, [this] {
         m_settings.recordCompletedBreak();
     });
@@ -119,8 +132,57 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
 }
 
 AppController::~AppController() {
+    m_unloadTimer.stop();
+    m_engine.reset();
     // Stop any async sound playback before m_chimeWav is destroyed.
     PlaySoundW(nullptr, nullptr, 0);
+}
+
+bool AppController::ensureUiLoaded(bool showMainWindow) {
+    m_unloadTimer.stop();
+    if (m_engine)
+        return true;
+    m_showMainOnLoad = showMainWindow;
+    auto engine = std::make_unique<QQmlApplicationEngine>();
+    engine->loadFromModule(QStringLiteral("EyeHealth"), QStringLiteral("Main"));
+    if (engine->rootObjects().isEmpty())
+        return false;
+    m_engine = std::move(engine);
+    return true;
+}
+
+void AppController::trimWorkingSet() const {
+    SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
+}
+
+void AppController::setMainWindowVisible(bool visible) {
+    m_mainWindowVisible = visible;
+    if (visible)
+        m_unloadTimer.stop();
+    else
+        scheduleUiUnloadIfIdle();
+}
+
+void AppController::requestShowWindow() {
+    if (!m_engine) {
+        ensureUiLoaded(true);
+        return;
+    }
+    m_unloadTimer.stop();
+    emit showWindowRequested();
+}
+
+void AppController::scheduleUiUnloadIfIdle() {
+    if (!m_engine || m_quitting) return;
+    if (!m_mainWindowVisible && !onBreak() && !preBreakWarning())
+        m_unloadTimer.start();
+}
+
+void AppController::unloadUiIfIdle() {
+    if (!m_engine || m_quitting) return;
+    if (m_mainWindowVisible || onBreak() || preBreakWarning()) return;
+    m_engine.reset();
+    trimWorkingSet();
 }
 
 double AppController::progress() const {
@@ -154,6 +216,7 @@ void AppController::postponeBreak() {
     m_scheduler.postpone(300);
 }
 void AppController::quitApp() {
+    m_unloadTimer.stop();
     if (!m_quitting) {
         m_quitting = true;
         emit quittingChanged();
@@ -201,7 +264,7 @@ void AppController::setupTray() {
         m_tray = nullptr;
         return;
     }
-    connect(m_tray, &WinTrayIcon::showRequested, this, &AppController::showWindowRequested);
+    connect(m_tray, &WinTrayIcon::showRequested, this, &AppController::requestShowWindow);
     connect(m_tray, &WinTrayIcon::pauseToggled, this, &AppController::togglePause);
     connect(m_tray, &WinTrayIcon::quitRequested, this, &AppController::quitApp);
     connect(m_tray, &WinTrayIcon::sessionLocked, &m_scheduler, &BreakScheduler::onSessionLocked);

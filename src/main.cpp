@@ -1,6 +1,5 @@
 #include <QGuiApplication>
 #include <QAbstractNativeEventFilter>
-#include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QIcon>
 #include <QTimer>
@@ -63,17 +62,19 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    QQmlApplicationEngine engine;
-    AppController controller(&engine);
+    AppController controller;
     AppController::setInstance(&controller);
 
     SingleInstanceFilter singleInstanceFilter(showMsg, &controller);
     if (!isTestRun && showMsg != 0)
         app.installNativeEventFilter(&singleInstanceFilter);
 
-    engine.loadFromModule("EyeHealth", "Main");
-    if (engine.rootObjects().isEmpty())
-        return 1;
+    if (!controller.startHidden() || isTestRun) {
+        if (!controller.ensureUiLoaded(!controller.startHidden()))
+            return 1;
+    } else {
+        QTimer::singleShot(200, &controller, &AppController::trimWorkingSet);
+    }
 
     if (args.contains(QStringLiteral("--selftest")))
         QTimer::singleShot(1500, &controller, &AppController::quitApp);
