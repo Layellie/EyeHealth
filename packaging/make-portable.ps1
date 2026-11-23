@@ -21,8 +21,16 @@ if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Force $dist | Out-Null
 Copy-Item (Join-Path $build "EyeHealth.exe") $dist
 
-& "$QtDir\bin\windeployqt.exe" --release --qmldir (Join-Path $root "qml") (Join-Path $dist "EyeHealth.exe")
+& "$QtDir\bin\windeployqt.exe" --release --qmldir (Join-Path $root "qml") `
+    --no-opengl-sw --no-system-d3d-compiler --translations en,tr `
+    --exclude-plugins qjpeg,qgif,qtiff,qwbmp,qwebp,qnetworklistmanager,qschannelbackend,qcertonlybackend `
+    (Join-Path $dist "EyeHealth.exe")
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+
+# Remove QML debug/profiler plugins and developer type metadata not needed at runtime.
+$qmlTooling = Join-Path $dist "qmltooling"
+if (Test-Path $qmlTooling) { Remove-Item $qmlTooling -Recurse -Force }
+Get-ChildItem $dist -Recurse -Filter "*.qmltypes" -File | Remove-Item -Force
 
 # marker file switches the app to portable mode (settings in EyeHealth.ini next to the exe)
 New-Item -ItemType File -Force (Join-Path $dist "portable") | Out-Null
