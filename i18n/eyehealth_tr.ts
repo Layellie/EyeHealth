@@ -392,6 +392,29 @@
         <source>Break now</source>
         <translation>Şimdi mola ver</translation>
     </message>
+    <message>
+        <location filename="../qml/HomeView.qml" line="32" />
+        <source>Today: %1 breaks completed</source>
+        <translation>Bugün: %1 mola tamamlandı</translation>
+    </message>
+</context>
+<context>
+    <name>PreBreakToast</name>
+    <message>
+        <location filename="../qml/PreBreakToast.qml" line="36" />
+        <source>Break starting in %1s</source>
+        <translation>Mola %1 sn sonra başlıyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/PreBreakToast.qml" line="49" />
+        <source>+5 minutes</source>
+        <translation>+5 dakika</translation>
+    </message>
+    <message>
+        <location filename="../qml/PreBreakToast.qml" line="55" />
+        <source>Break now</source>
+        <translation>Şimdi mola ver</translation>
+    </message>
 </context>
 <context>
     <name>SettingsView</name>
@@ -446,19 +469,44 @@
         <translation>Mola başlarken ses çal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="87" />
+        <location filename="../qml/SettingsView.qml" line="86" />
+        <source>Show notice 15s before break</source>
+        <translation>Moladan 15 sn önce uyarı göster</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="92" />
+        <source>Strict mode (no skip during breaks)</source>
+        <translation>Katı mod (molada atlamayı kapat)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="98" />
+        <source>Reset timer after 3 min away</source>
+        <translation>3 dk boşta kalınca sayacı sıfırla</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="107" />
         <source>Start with Windows</source>
         <translation>Windows ile başlat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="96" />
+        <location filename="../qml/SettingsView.qml" line="116" />
         <source>Disabled in portable mode</source>
         <translation>Taşınabilir modda devre dışı</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="92" />
+        <location filename="../qml/SettingsView.qml" line="125" />
         <source>Start minimized to tray</source>
         <translation>Tepsiye küçültülmüş başlat</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="133" />
+        <source>PAUSE BREAKS FOR THESE APPS</source>
+        <translation>BU UYGULAMALARDA MOLAYI ERTELE</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="142" />
+        <source>e.g. zoom.exe, teams.exe, obs64.exe</source>
+        <translation>örn. zoom.exe, teams.exe, obs64.exe</translation>
     </message>
     <message>
         <location filename="../qml/SettingsView.qml" line="101" />

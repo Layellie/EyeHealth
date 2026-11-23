@@ -42,6 +42,7 @@ qt_add_qml_module(EyeHealth
         qml/Main.qml
         qml/HomeView.qml
         qml/BreakOverlay.qml
+        qml/PreBreakToast.qml
         qml/FirstRunWizard.qml
         qml/SettingsView.qml
         qml/GuideView.qml

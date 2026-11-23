@@ -26,6 +26,15 @@ Item {
                         : qsTr("Until next break")
         }
 
+        Text {
+            Layout.alignment: Qt.AlignHCenter
+            visible: App.settings.completedBreaksToday > 0
+            text: qsTr("Today: %1 breaks completed").arg(App.settings.completedBreaksToday)
+            color: Theme.textDim
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+        }
+
         DurationPicker {
             Layout.fillWidth: true
             label: qsTr("WORK DURATION")

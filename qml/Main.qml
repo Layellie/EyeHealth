@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import EyeHealth
@@ -140,5 +141,11 @@ ApplicationWindow {
             required property var modelData
             targetScreen: modelData
         }
+    }
+
+    // Lazily show non-intrusive toast 15s before a break.
+    Loader {
+        active: App.preBreakWarning
+        source: "PreBreakToast.qml"
     }
 }

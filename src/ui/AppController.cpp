@@ -60,12 +60,16 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
             QRegularExpression(QStringLiteral("[,;\\n]")), Qt::SkipEmptyParts);
         m_detector->setExcludedProcesses(list);
     };
+    auto syncPreBreak = [this] {
+        m_scheduler.setPreBreakWarningSeconds(m_settings.preBreakNoticeEnabled() ? 15 : 0);
+    };
     connect(&m_settings, &AppSettings::workMinutesChanged, this, syncWork);
     connect(&m_settings, &AppSettings::breakSecondsChanged, this, syncBreak);
     connect(&m_settings, &AppSettings::fullscreenBehaviorChanged, this, syncFb);
     connect(&m_settings, &AppSettings::idleResetEnabledChanged, this, syncIdle);
     connect(&m_settings, &AppSettings::idleThresholdMinutesChanged, this, syncIdle);
     connect(&m_settings, &AppSettings::excludedAppsChanged, this, syncExcluded);
+    connect(&m_settings, &AppSettings::preBreakNoticeEnabledChanged, this, syncPreBreak);
     connect(&m_settings, &AppSettings::startWithWindowsChanged, this, [this] { applyAutostart(); });
     connect(&m_settings, &AppSettings::firstRunDoneChanged, this, [this] {
         if (m_settings.firstRunDone())
@@ -76,6 +80,7 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     syncFb();
     syncIdle();
     syncExcluded();
+    syncPreBreak();
 
     m_scheduler.setFullscreenCheck([this] { return m_detector->isFullscreenAppActive(); });
     m_scheduler.setIdleSecondsCheck(&WinTrayIcon::systemIdleSeconds);
@@ -89,6 +94,11 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
         emit stateChanged();
         emit progressChanged();
         retranslateTray();
+    });
+    connect(&m_scheduler, &BreakScheduler::preBreakWarningChanged,
+            this, &AppController::preBreakWarningChanged);
+    connect(&m_scheduler, &BreakScheduler::breakCompleted, this, [this] {
+        m_settings.recordCompletedBreak();
     });
     connect(&m_scheduler, &BreakScheduler::chimeRequested, this, [this] { playChime(); });
     connect(&m_scheduler, &BreakScheduler::breakStarted, this, [this] {
@@ -135,8 +145,14 @@ void AppController::togglePause() {
     else m_scheduler.pause();
 }
 void AppController::breakNow() { m_scheduler.beginBreakNow(); }
-void AppController::skipBreak() { m_scheduler.skipBreak(); }
-void AppController::postponeBreak() { m_scheduler.postpone(300); }
+void AppController::skipBreak() {
+    if (onBreak() && m_settings.strictMode()) return;
+    m_scheduler.skipBreak();
+}
+void AppController::postponeBreak() {
+    if (onBreak() && m_settings.strictMode()) return;
+    m_scheduler.postpone(300);
+}
 void AppController::quitApp() { QCoreApplication::quit(); }
 
 QString AppController::formatTime(int seconds) const {

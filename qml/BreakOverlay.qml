@@ -24,7 +24,19 @@ Window {
 
     onClosing: close => {
         close.accepted = false
-        App.skipBreak()
+        if (!App.settings.strictMode)
+            App.skipBreak()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: !App.settings.strictMode
+        onActivated: App.skipBreak()
+    }
+    Shortcut {
+        sequence: "P"
+        enabled: !App.settings.strictMode
+        onActivated: App.postponeBreak()
     }
 
     Rectangle {
@@ -79,6 +91,7 @@ Window {
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: !App.settings.strictMode
                 spacing: 12
                 topPadding: 14
                 GhostButton { text: qsTr("Skip break"); onClicked: App.skipBreak() }

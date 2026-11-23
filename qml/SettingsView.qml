@@ -71,13 +71,31 @@ Flickable {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
         AppSwitch {
             Layout.fillWidth: true
             text: qsTr("Chime when a break starts")
             checked: App.settings.chimeEnabled
             onToggled: App.settings.chimeEnabled = checked
+        }
+        AppSwitch {
+            Layout.fillWidth: true
+            text: qsTr("Show notice 15s before break")
+            checked: App.settings.preBreakNoticeEnabled
+            onToggled: App.settings.preBreakNoticeEnabled = checked
+        }
+        AppSwitch {
+            Layout.fillWidth: true
+            text: qsTr("Strict mode (no skip during breaks)")
+            checked: App.settings.strictMode
+            onToggled: App.settings.strictMode = checked
+        }
+        AppSwitch {
+            Layout.fillWidth: true
+            text: qsTr("Reset timer after 3 min away")
+            checked: App.settings.idleResetEnabled
+            onToggled: App.settings.idleResetEnabled = checked
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -106,7 +124,38 @@ Flickable {
             onToggled: App.settings.startMinimized = checked
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+
+        Text {
+            text: qsTr("PAUSE BREAKS FOR THESE APPS")
+            color: Theme.textDim
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            font.letterSpacing: 0.5
+        }
+        TextField {
+            id: exclField
+            Layout.fillWidth: true
+            text: App.settings.excludedApps
+            placeholderText: qsTr("e.g. zoom.exe, teams.exe, obs64.exe")
+            placeholderTextColor: Theme.textDim
+            color: Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            leftPadding: 10
+            rightPadding: 10
+            topPadding: 7
+            bottomPadding: 7
+            background: Rectangle {
+                radius: Theme.radius
+                color: Theme.surface
+                border.color: exclField.activeFocus ? Theme.accent : Theme.border
+                border.width: 1
+            }
+            onEditingFinished: App.settings.excludedApps = text
+        }
+
+        Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
         GhostButton {
             Layout.fillWidth: true

@@ -9,12 +9,13 @@ Flickable {
     clip: true
 
     component Section: ColumnLayout {
+        id: sec
         property string heading: ""
         property string body: ""
         Layout.fillWidth: true
         spacing: 6
         Text {
-            text: heading
+            text: sec.heading
             color: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 14
@@ -22,7 +23,7 @@ Flickable {
         }
         Text {
             Layout.fillWidth: true
-            text: body
+            text: sec.body
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13
