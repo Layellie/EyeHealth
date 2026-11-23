@@ -50,6 +50,37 @@ private slots:
         s.setWorkMinutes(30); // same value -> no signal
         QCOMPARE(spy.count(), 1);
     }
+    void clampsInvalidPersistedValues() {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath("corrupt.ini");
+        {
+            QSettings raw(ini, QSettings::IniFormat);
+            raw.setValue("workMinutes", 0);
+            raw.setValue("breakSeconds", -10);
+            raw.setValue("fullscreenBehavior", 99);
+            raw.sync();
+        }
+        AppSettings s(ini);
+        QCOMPARE(s.workMinutes(), 1);
+        QCOMPARE(s.breakSeconds(), 1);
+        QCOMPARE(s.fullscreenBehavior(), 2);
+    }
+    void clampsSetterValues() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("bounds.ini"));
+        s.setWorkMinutes(0);
+        QCOMPARE(s.workMinutes(), 1);
+        s.setWorkMinutes(999);
+        QCOMPARE(s.workMinutes(), 240);
+        s.setBreakSeconds(-5);
+        QCOMPARE(s.breakSeconds(), 1);
+        s.setBreakSeconds(9999);
+        QCOMPARE(s.breakSeconds(), 1800);
+        s.setFullscreenBehavior(-2);
+        QCOMPARE(s.fullscreenBehavior(), 0);
+        s.setFullscreenBehavior(42);
+        QCOMPARE(s.fullscreenBehavior(), 2);
+    }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)
 #include "tst_appsettings.moc"
