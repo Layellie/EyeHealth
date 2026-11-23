@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
         return 1;
 
     if (args.contains(QStringLiteral("--selftest")))
-        QTimer::singleShot(1500, &app, &QCoreApplication::quit);
+        QTimer::singleShot(1500, &controller, &AppController::quitApp);
     if (args.contains(QStringLiteral("--test-break")))
         QTimer::singleShot(2000, &controller, &AppController::breakNow);
     const int rc = app.exec();

@@ -24,6 +24,7 @@ ApplicationWindow {
     }
 
     onClosing: close => {
+        if (App.quitting) return
         close.accepted = false
         win.hide()
     }

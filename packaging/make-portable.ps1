@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 Copy-Item (Join-Path $build "EyeHealth.exe") $dist
 
 & "$QtDir\bin\windeployqt.exe" --release --qmldir (Join-Path $root "qml") `
-    --no-opengl-sw --no-system-d3d-compiler --translations en,tr `
+    --no-opengl-sw --no-system-d3d-compiler --no-svg --translations en,tr `
     --exclude-plugins qjpeg,qgif,qtiff,qwbmp,qwebp,qnetworklistmanager,qschannelbackend,qcertonlybackend `
     (Join-Path $dist "EyeHealth.exe")
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }

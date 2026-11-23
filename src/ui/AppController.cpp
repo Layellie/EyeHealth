@@ -153,7 +153,13 @@ void AppController::postponeBreak() {
     if (onBreak() && m_settings.strictMode()) return;
     m_scheduler.postpone(300);
 }
-void AppController::quitApp() { QCoreApplication::quit(); }
+void AppController::quitApp() {
+    if (!m_quitting) {
+        m_quitting = true;
+        emit quittingChanged();
+    }
+    QCoreApplication::quit();
+}
 
 QString AppController::formatTime(int seconds) const {
     seconds = std::max(0, seconds);

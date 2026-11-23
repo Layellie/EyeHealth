@@ -23,6 +23,7 @@ Window {
     }
 
     onClosing: close => {
+        if (App.quitting) return
         close.accepted = false
         if (!App.settings.strictMode)
             App.skipBreak()

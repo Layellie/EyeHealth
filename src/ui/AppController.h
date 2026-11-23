@@ -32,6 +32,7 @@ class AppController : public QObject {
     Q_PROPERTY(bool paused READ paused NOTIFY stateChanged)
     Q_PROPERTY(bool suppressed READ suppressed NOTIFY stateChanged)
     Q_PROPERTY(bool preBreakWarning READ preBreakWarning NOTIFY preBreakWarningChanged)
+    Q_PROPERTY(bool quitting READ quitting NOTIFY quittingChanged)
     Q_PROPERTY(bool startHidden READ startHidden CONSTANT)
     Q_PROPERTY(bool portable READ isPortable CONSTANT)
     Q_PROPERTY(QString currentLanguage READ currentLanguage NOTIFY languageChanged)
@@ -51,6 +52,7 @@ public:
     bool paused() const { return m_scheduler.state() == BreakScheduler::State::Paused; }
     bool suppressed() const { return m_scheduler.state() == BreakScheduler::State::Suppressed; }
     bool preBreakWarning() const { return m_scheduler.preBreakWarningActive(); }
+    bool quitting() const { return m_quitting; }
     bool startHidden() const { return m_startHidden; }
     bool isPortable() const { return AppSettings::isPortable(); }
     QString currentLanguage() const { return m_langInEffect; }
@@ -72,6 +74,7 @@ signals:
     void progressChanged();
     void stateChanged();
     void preBreakWarningChanged();
+    void quittingChanged();
     void languageChanged();
     void showWindowRequested();
 
@@ -93,5 +96,6 @@ private:
     QByteArray m_chimeWav;
     QString m_lastTooltip;
     bool m_startHidden = false;
+    bool m_quitting = false;
     QString m_langInEffect;
 };
