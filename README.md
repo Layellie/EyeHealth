@@ -1,19 +1,16 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="EyeHealth — a minimalist, native 20-20-20 break reminder for Windows, built with Qt 6"/>
+<img src="docs/banner.png" alt="EyeHealth, a native 20-20-20 break reminder for Windows built with Qt 6"/>
 
 # EyeHealth
 
-**A minimalist, native eye-care break reminder for Windows.**
-Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
+**A native Windows break reminder built with Qt 6 and C++20.**
 
 [![Qt](https://img.shields.io/badge/Qt-6.8-41CD52?logo=qt&logoColor=white)](https://www.qt.io)
 [![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)](https://isocpp.org)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](#install)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![i18n](https://img.shields.io/badge/languages-English%20%C2%B7%20T%C3%BCrk%C3%A7e-orange)](#features)
-
-*Prolonged screen focus may significantly reduce blink frequency and contribute to dry eyes. EyeHealth brings the [20-20-20 rule](#why-20-20-20) to your desktop — without getting in your way.*
+[![i18n](https://img.shields.io/badge/languages-English%20%C2%B7%20T%C3%BCrk%C3%A7e-orange)](#what-it-does)
 
 **English · [Türkçe](#türkçe)**
 
@@ -23,25 +20,21 @@ Built with Qt 6 (C++/QML) — fast, tiny, and out of your way.
 
 ---
 
-## Why EyeHealth?
+EyeHealth runs in the Windows system tray and reminds you to follow the [20-20-20 rule](#why-20-20-20). When a game, movie, or presentation is fullscreen, or when an app you excluded is in focus, it can wait silently, play a short chime, or still show the overlay.
 
-EyeHealth is a lightweight native application designed around a situation that matters for break reminders: **you may be in a game, a movie, or a presentation** when the break is due. Its fullscreen-aware policies let you decide whether to postpone silently, play a soft chime, or show the break anyway.
+While sitting idle in the tray, EyeHealth unloads the QML engine and holds around 1 MB working set (6 MB private RAM) with 0% CPU. The installer is 13.3 MB and the portable archive is 16.6 MB. No telemetry and no network calls.
 
-## Features
+## What it does
 
-- ⏱ **Work & break durations you control** — presets (10–60 min work, 20 s–5 min break) or any custom value
-- 🖥 **Fullscreen awareness** — when a game, movie or presentation is on screen, *you* decide what happens:
-  - *Postpone silently* — the break waits until you leave fullscreen
-  - *Soft chime only* — a gentle "ding" tells you it's time, nothing interrupts you
-  - *Show anyway* — the break overlay appears even over fullscreen apps
-- 🌒 **Full-screen break overlay** on every monitor with countdown, eye-exercise tips, *Skip* and *+5 min*
-- 🧙 **First-run wizard** — language, durations and fullscreen behavior set up in three quick steps
-- 👁 **Built-in eye health guide** — screen distance, lighting, blink habits, warning signs
-- 🔔 **System tray** — close to tray, pause/resume, remaining time at a glance
-- 🚀 **Start with Windows** (optional) and start-minimized mode
-- 🌍 **English & Turkish** — switches live, no restart
-- 😴 **Sleep-aware** — the timer resets sensibly after your PC wakes up
-- ⚡ **Lightweight native application** — built with C++ and Qt 6
+- Custom work intervals (10 to 60 minutes, or any value up to 240 minutes) and break lengths (20 seconds to 5 minutes, or up to 30 minutes).
+- Fullscreen detection using Windows shell state and `DwmGetWindowAttribute` bounds, ignoring normal maximized windows even when the taskbar hides automatically.
+- Process exclusion list in settings so apps like `zoom.exe`, `teams.exe`, or `obs64.exe` postpone breaks even in windowed mode.
+- Break notice 15 seconds before the overlay appears, shown in the bottom right corner without stealing focus, with `+5 minutes` and `Break now` actions.
+- Break overlay across every connected monitor with countdown, eye exercise tips, `Esc` to skip, `P` to postpone by 5 minutes, and an optional strict mode that hides skip controls.
+- Idle, lock, and sleep handling: resets the countdown after 3 minutes away from keyboard and mouse (`GetLastInputInfo`), when the PC wakes from sleep, or after unlocking the screen.
+- Local daily counter on the home screen showing how many breaks you finished today, reset at midnight.
+- Native Win32 system tray icon and menu, single instance guard, optional start with Windows, start minimized mode, and live English / Turkish switching.
+- Short eye health guide covering screen distance, room lighting, blinking, and when to see an eye doctor.
 
 ## Screenshots
 
@@ -49,22 +42,24 @@ EyeHealth is a lightweight native application designed around a situation that m
 |:---:|
 | <img src="docs/screenshots/break-overlay.png" width="720" alt="Break overlay"/> |
 
-| Home | Settings | Eye health guide | First-run wizard |
+| Home | Settings | Eye health guide | Setup wizard |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="200" alt="EyeHealth home screen"/> | <img src="docs/screenshots/settings.png" width="200" alt="EyeHealth settings screen"/> | <img src="docs/screenshots/guide.png" width="200" alt="EyeHealth eye health guide"/> | <img src="docs/screenshots/wizard.png" width="200" alt="EyeHealth first-run wizard"/> |
+| <img src="docs/screenshots/home.png" width="200" alt="EyeHealth home screen"/> | <img src="docs/screenshots/settings.png" width="200" alt="EyeHealth settings screen"/> | <img src="docs/screenshots/guide.png" width="200" alt="EyeHealth guide screen"/> | <img src="docs/screenshots/wizard.png" width="200" alt="EyeHealth setup wizard"/> |
 
 ## Install
 
-- **Installer** — download `EyeHealth-Setup-x.y.z.exe` from [Releases](../../releases), run it, done. Includes optional "start with Windows" and a clean uninstaller.
-- **Portable** — download `EyeHealth-portable.zip`, unzip anywhere (even a USB stick), run `EyeHealth.exe`. Settings live next to the exe in `EyeHealth.ini`; nothing touches the registry.
+Download either build from [Releases](../../releases):
+
+- Installer (`EyeHealth-Setup-1.1.0.exe`): installs per user, includes Turkish and English setup UI, optional Windows startup, and an uninstaller.
+- Portable (`EyeHealth-portable.zip`): unzip anywhere, including a USB drive, and run `EyeHealth.exe`. Settings stay next to the executable in `EyeHealth.ini` and nothing writes to the registry.
 
 ## Why 20-20-20?
 
-Every **20 minutes**, look at something about **20 feet (6 meters)** away for at least **20 seconds**. The 20-20-20 rule is a commonly recommended habit that may help reduce digital eye strain. EyeHealth automates the rhythm and its built-in guide covers the rest — blinking, screen distance, lighting, and when to see a doctor.
+Every 20 minutes, look at something roughly 20 feet (6 meters) away for at least 20 seconds. Ophthalmologists commonly recommend this habit to reduce digital eye strain, though EyeHealth is a reminder tool and not medical software.
 
 ## Build from source
 
-Requirements: **Qt 6.8 (mingw_64)** + **MinGW 13.1** — easiest via [aqtinstall](https://github.com/miurahr/aqtinstall):
+Requirements: Qt 6.8 (`mingw_64`), MinGW 13.1, CMake, and Ninja. You can install Qt with [aqtinstall](https://github.com/miurahr/aqtinstall):
 
 ```powershell
 pip install aqtinstall
@@ -73,12 +68,13 @@ aqt install-tool windows desktop tools_mingw1310 -O C:\Qt
 
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build build
-ctest --test-dir build          # run the unit tests
+ctest --test-dir build --output-on-failure
+cmake --build build --target EyeHealth_qmllint
 ```
 
-> Opening in **CLion**: the project ships a `CMakePresets.json`, and `CMakeLists.txt` auto-detects a Qt install at `C:\Qt\6.8.3\mingw_64` if `CMAKE_PREFIX_PATH` isn't set — it builds out of the box.
+CLion users can open the repo directly: `CMakePresets.json` is included and `CMakeLists.txt` checks `C:\Qt\6.8.3\mingw_64` automatically when `CMAKE_PREFIX_PATH` is unset.
 
-Packaging (portable zip + installer when Inno Setup 6 is installed):
+To produce the portable zip and Inno Setup installer locally:
 
 ```powershell
 powershell -ExecutionPolicy Bypass packaging\make-portable.ps1
@@ -87,29 +83,28 @@ powershell -ExecutionPolicy Bypass packaging\make-portable.ps1
 ## Architecture
 
 ```
-src/core/       BreakScheduler (state machine) + AppSettings — UI-independent, unit tested
-src/platform/   FullscreenDetector interface + Win32 implementation (SHQueryUserNotificationState + window rect)
-src/ui/         AppController — thin QML bridge (tray, chime, autostart, live language switching)
-qml/            Qt Quick UI — home, break overlay, settings, guide, first-run wizard, themed components
-i18n/           Qt Linguist catalogs (tr) + tools/fill_tr.py translation table
+src/core/       BreakScheduler state machine + AppSettings (QtCore only, unit tested)
+src/platform/   FullscreenDetector interface, WinFullscreenDetector (DWM + process list), WinTrayIcon (Shell_NotifyIconW + WTS/power/idle)
+src/ui/         AppController QML singleton (lazy QQmlApplicationEngine, chime, autostart, live i18n)
+qml/            Qt Quick views (Main, HomeView, BreakOverlay, PreBreakToast, SettingsView, GuideView, FirstRunWizard)
+i18n/           Qt Linguist catalog (eyehealth_tr.ts, compiled to .qm automatically via qt_add_translations)
 packaging/      make-portable.ps1 + Inno Setup script
 ```
 
-The scheduler is a pure state machine (`Working → OnBreak / Suppressed → Working`, plus `Paused`) with injectable clock and fullscreen probe — every transition is covered by Qt Test unit tests, including fullscreen policies and sleep detection.
+`BreakScheduler` has no UI dependency. Clock, fullscreen checks, and idle time are injected, so unit tests cover countdowns, sleep gaps, session locks, AFK resets, fullscreen policies, and break warnings without real wall clock waits.
 
 ### Updating translations
 
 ```powershell
 lupdate qml src -ts i18n\eyehealth_tr.ts -source-language en -target-language tr
-python tools\fill_tr.py     # add new strings to the table first — exits non-zero if anything is untranslated
-lrelease i18n\eyehealth_tr.ts -qm i18n\eyehealth_tr.qm
+python tools\fill_tr.py
 ```
 
-## Roadmap
+CMake compiles `i18n/eyehealth_tr.ts` into the binary automatically during the build.
 
-- [ ] Linux support (the platform layer is already abstracted)
-- [ ] Idle detection (skip breaks when you're away)
-- [ ] Usage statistics
+## Still open
+
+- Linux support. The platform detector and tray sit behind narrow Windows files, so porting them is straightforward, though I have not started it yet.
 
 ---
 
@@ -119,40 +114,37 @@ lrelease i18n\eyehealth_tr.ts -qm i18n\eyehealth_tr.qm
 
 </div>
 
-**Windows için sade ve yerel (native) bir göz sağlığı mola hatırlatıcısı.** Qt 6 (C++/QML) ile geliştirilmiştir; hafiftir ve çalışmanızı bölmez. 20-20-20 kuralını uygular: her 20 dakikada bir, en az 20 saniye boyunca yaklaşık 6 metre uzaktaki bir noktaya bakılması önerilir. Bu kural, dijital göz yorgunluğunu azaltmaya yardımcı olmak için yaygın olarak önerilen pratik bir alışkanlıktır.
+EyeHealth, Windows sistem tepsisinde çalışan ve 20-20-20 kuralını hatırlatan yerel bir masaüstü uygulaması. Qt 6 ve C++20 ile yazıldı. Oyun, film veya sunum gibi tam ekran bir pencere açıkken ya da hariç tuttuğun bir uygulamada çalışırken molayı sessizce erteleyebilir, sadece kısa bir bildirim sesi çalabilir ya da ekranı yine de gösterebilirsin.
 
-### Neden EyeHealth?
+Tepside beklerken QML motoru bellekten boşaltılır; boşta CPU kullanımı %0, bellek kullanımı yaklaşık 1 MB working set (6 MB private RAM) civarında kalır. Kurulum dosyası 13.3 MB, taşınabilir arşiv 16.6 MB. Telemetri veya ağ isteği yok.
 
-EyeHealth, mola vakti geldiğinde **oyun oynuyor, film izliyor ya da sunum yapıyor** olabileceğinizi dikkate alan hafif ve yerel bir uygulamadır. Tam ekran bir uygulama algıladığında kararı size bırakır: **molayı sessizce erteler**, **yalnızca kısa bir bildirim sesi çalar** (böylece mola sizi beklerken vaktin geldiğini duyarsınız) ya da **molayı yine de gösterir**.
+### Neler yapıyor?
 
-### Özellikler
-
-- ⏱ Özelleştirilebilir çalışma süresi (10–60 dk veya özel değer) ve mola süresi (20 sn – 5 dk veya özel değer)
-- 🖥 Tam ekran algılama; üç farklı davranış seçeneği ilk açılış sihirbazında sorulur
-- 🌒 Çoklu monitör desteğiyle yumuşak geçişli mola perdesi: geri sayım, göz egzersizi önerileri, *Molayı atla* ve *+5 dakika* seçenekleri
-- 👁 Uygulama içi Göz Sağlığı Rehberi: ekran mesafesi, aydınlatma, göz kırpma alışkanlığı ve doktora başvurulması gereken durumlar
-- 🔔 Sistem tepsisi desteği, Windows ile birlikte başlatma, simge durumunda başlatma
-- 🌍 Türkçe ve İngilizce arayüz; dil, uygulamayı yeniden başlatmaya gerek kalmadan anında değiştirilebilir
-- 😴 Bilgisayar uyku modundan uyandığında sayaç akıllıca sıfırlanır
-- ⚡ C++ ve Qt 6 ile geliştirilmiş hafif, yerel uygulama
+- Çalışma süresini (10 ile 60 dk arası hazır seçenekler veya 240 dk'ya kadar özel değer) ve mola süresini (20 sn ile 5 dk arası veya 30 dk'ya kadar) ayarlayabilirsin.
+- Tam ekran algılama Windows bildirim durumu ve `DwmGetWindowAttribute` sınırlarıyla çalışır; görev çubuğu otomatik gizlenirken bile normal ekranı kaplamış pencereleri tam ekran sanmaz.
+- Ayarlardaki uygulama istisna listesine `zoom.exe`, `teams.exe`, `obs64.exe` gibi programları yazarak pencere modundayken bile molayı erteleyebilirsin.
+- Moladan 15 saniye önce sağ alt köşede odak çalmayan küçük bir uyarı çıkar; buradan 5 dakika erteleyebilir veya molayı hemen başlatabilirsin.
+- Mola ekranı bağlı tüm monitörlerde açılır. `Esc` ile atlayabilir, `P` ile 5 dakika erteleyebilir ya da katı modu açarak mola bitene kadar atlamayı kapatabilirsin.
+- Bilgisayar uykudan uyandığında, ekran kilidi açıldığında veya 3 dakika klavye/fare kullanmadığında sayaç otomatik sıfırlanır.
+- Ana ekranda o gün tamamladığın mola sayısı yerel olarak tutulur ve gece yarısı sıfırlanır.
+- Win32 sistem tepsisi menüsü, tek kopya koruması, isteğe bağlı Windows ile başlatma, tepsiye küçültülmüş açılış ve yeniden başlatmadan Türkçe / İngilizce dil değişimi bulunur.
+- Uygulama içi rehberde ekran mesafesi, aydınlatma, göz kırpma ve doktora ne zaman başvurulması gerektiği özetlenir.
 
 ### Kurulum
 
-- **Kurulum paketi:** [Releases](../../releases) sayfasından `EyeHealth-Setup-x.y.z.exe` dosyasını indirip çalıştırmanız yeterlidir. Türkçe kurulum arayüzü, isteğe bağlı "Windows ile başlat" seçeneği ve temiz bir kaldırıcı içerir.
-- **Taşınabilir sürüm:** `EyeHealth-portable.zip` dosyasını dilediğiniz klasöre (USB bellek dâhil) çıkarıp `EyeHealth.exe` dosyasını çalıştırın. Ayarlar, programın yanındaki `EyeHealth.ini` dosyasında saklanır; kayıt defterine hiçbir şey yazılmaz.
+[Releases](../../releases) sayfasından istediğin paketi indirebilirsin:
+
+- Kurulum paketi (`EyeHealth-Setup-1.1.0.exe`): kullanıcı bazlı kurulur, Türkçe kurulum ekranı ve kaldırıcı içerir.
+- Taşınabilir sürüm (`EyeHealth-portable.zip`): istediğin klasöre (USB bellek dahil) açıp `EyeHealth.exe` dosyasını çalıştırabilirsin. Ayarlar yanındaki `EyeHealth.ini` dosyasına yazılır, kayıt defterine dokunulmaz.
 
 ### Kaynak koddan derleme
 
-Yukarıdaki [Build from source](#build-from-source) bölümündeki adımlar aynen geçerlidir (Qt 6.8 + MinGW 13.1). Proje, CLion ile açıldığında ek bir ayar gerektirmeden derlenir.
+Yukarıdaki [Build from source](#build-from-source) bölümündeki komutlar aynen geçerli (Qt 6.8 + MinGW 13.1). CLion ile açıldığında ek ayar istemeden derlenir.
 
 ---
 
 <div align="center">
 
-**⭐ Gözlerinize iyi bakın — if EyeHealth helps you, a star helps others find it.**
-
-[MIT License](LICENSE) · Built with Qt 6 · No telemetry, no network calls, no nonsense
-
-Made by Samet Kaşmer · [layellie.dev](https://layellie.dev)
+[MIT License](LICENSE) · Made by Samet Kaşmer · [layellie.dev](https://layellie.dev)
 
 </div>
