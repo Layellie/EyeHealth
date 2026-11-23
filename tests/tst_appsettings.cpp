@@ -88,6 +88,18 @@ private slots:
         s.setStartWithWindows(true);
         QCOMPARE(s.hasStartWithWindowsSetting(), true);
     }
+    void idleResetDefaultsAndBounds() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("idle.ini"));
+        QCOMPARE(s.idleResetEnabled(), true);
+        QCOMPARE(s.idleThresholdMinutes(), 3);
+        s.setIdleThresholdMinutes(0);
+        QCOMPARE(s.idleThresholdMinutes(), 1);
+        s.setIdleThresholdMinutes(999);
+        QCOMPARE(s.idleThresholdMinutes(), 60);
+        s.setIdleResetEnabled(false);
+        QCOMPARE(s.idleResetEnabled(), false);
+    }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)
 #include "tst_appsettings.moc"

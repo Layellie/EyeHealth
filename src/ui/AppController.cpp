@@ -50,9 +50,15 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
         m_scheduler.setBehavior(
             static_cast<BreakScheduler::FullscreenBehavior>(m_settings.fullscreenBehavior()));
     };
+    auto syncIdle = [this] {
+        m_scheduler.setIdleThresholdSeconds(
+            m_settings.idleResetEnabled() ? m_settings.idleThresholdMinutes() * 60 : 0);
+    };
     connect(&m_settings, &AppSettings::workMinutesChanged, this, syncWork);
     connect(&m_settings, &AppSettings::breakSecondsChanged, this, syncBreak);
     connect(&m_settings, &AppSettings::fullscreenBehaviorChanged, this, syncFb);
+    connect(&m_settings, &AppSettings::idleResetEnabledChanged, this, syncIdle);
+    connect(&m_settings, &AppSettings::idleThresholdMinutesChanged, this, syncIdle);
     connect(&m_settings, &AppSettings::startWithWindowsChanged, this, [this] { applyAutostart(); });
     connect(&m_settings, &AppSettings::firstRunDoneChanged, this, [this] {
         if (m_settings.firstRunDone())
@@ -61,8 +67,10 @@ AppController::AppController(QQmlApplicationEngine *engine, QObject *parent)
     syncWork();
     syncBreak();
     syncFb();
+    syncIdle();
 
     m_scheduler.setFullscreenCheck([this] { return m_detector->isFullscreenAppActive(); });
+    m_scheduler.setIdleSecondsCheck(&WinTrayIcon::systemIdleSeconds);
 
     connect(&m_scheduler, &BreakScheduler::remainingChanged, this, [this] {
         emit remainingChanged();
@@ -166,6 +174,9 @@ void AppController::setupTray() {
     connect(m_tray, &WinTrayIcon::showRequested, this, &AppController::showWindowRequested);
     connect(m_tray, &WinTrayIcon::pauseToggled, this, &AppController::togglePause);
     connect(m_tray, &WinTrayIcon::quitRequested, this, &AppController::quitApp);
+    connect(m_tray, &WinTrayIcon::sessionLocked, &m_scheduler, &BreakScheduler::onSessionLocked);
+    connect(m_tray, &WinTrayIcon::sessionUnlocked, &m_scheduler, &BreakScheduler::onSessionUnlocked);
+    connect(m_tray, &WinTrayIcon::systemResumed, &m_scheduler, &BreakScheduler::onSystemResumed);
     retranslateTray();
 }
 

@@ -31,7 +31,7 @@ qt_add_executable(EyeHealth WIN32
 target_include_directories(EyeHealth PRIVATE src/ui)
 target_link_libraries(EyeHealth PRIVATE eyehealth_core
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2
-    user32 shell32 winmm dwmapi)
+    user32 shell32 winmm dwmapi wtsapi32)
 
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 

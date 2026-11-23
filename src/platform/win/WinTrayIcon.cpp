@@ -1,6 +1,7 @@
 #include "WinTrayIcon.h"
 #include <windows.h>
 #include <shellapi.h>
+#include <wtsapi32.h>
 #include <cwchar>
 
 namespace {
@@ -39,11 +40,16 @@ WinTrayIcon::WinTrayIcon(QObject *parent) : QObject(parent) {
         m_icon = LoadIconW(nullptr, IDI_APPLICATION);
     }
 
+    m_wtsRegistered = (WTSRegisterSessionNotification(m_hwnd, NOTIFY_FOR_THIS_SESSION) != FALSE);
     addIcon();
 }
 
 WinTrayIcon::~WinTrayIcon() {
     if (m_hwnd) {
+        if (m_wtsRegistered) {
+            WTSUnRegisterSessionNotification(m_hwnd);
+            m_wtsRegistered = false;
+        }
         NOTIFYICONDATAW nid{};
         nid.cbSize = sizeof(nid);
         nid.hWnd = m_hwnd;
@@ -89,6 +95,15 @@ void WinTrayIcon::setMenuLabels(const QString &showLabel, const QString &pauseLa
     m_showLabel = showLabel;
     m_pauseLabel = pauseLabel;
     m_quitLabel = quitLabel;
+}
+
+int WinTrayIcon::systemIdleSeconds() {
+    LASTINPUTINFO lii{};
+    lii.cbSize = sizeof(lii);
+    if (!GetLastInputInfo(&lii))
+        return 0;
+    const DWORD elapsedMs = GetTickCount() - lii.dwTime;
+    return static_cast<int>(elapsedMs / 1000);
 }
 
 void WinTrayIcon::showContextMenu() {
@@ -144,6 +159,16 @@ long long __stdcall WinTrayIcon::wndProc(HWND__ *hwnd, unsigned int msg,
         } else if (self->m_taskbarCreatedMsg != 0 && msg == self->m_taskbarCreatedMsg) {
             self->addIcon();
             return 0;
+        } else if (msg == WM_WTSSESSION_CHANGE) {
+            if (wp == WTS_SESSION_LOCK)
+                emit self->sessionLocked();
+            else if (wp == WTS_SESSION_UNLOCK)
+                emit self->sessionUnlocked();
+            return 0;
+        } else if (msg == WM_POWERBROADCAST) {
+            if (wp == PBT_APMRESUMEAUTOMATIC || wp == PBT_APMRESUMESUSPEND)
+                emit self->systemResumed();
+            return TRUE;
         }
     }
     return DefWindowProcW(hwnd, msg, wp, lp);

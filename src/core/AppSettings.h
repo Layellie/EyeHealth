@@ -13,6 +13,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool firstRunDone READ firstRunDone WRITE setFirstRunDone NOTIFY firstRunDoneChanged)
     Q_PROPERTY(bool startWithWindows READ startWithWindows WRITE setStartWithWindows NOTIFY startWithWindowsChanged)
     Q_PROPERTY(bool startMinimized READ startMinimized WRITE setStartMinimized NOTIFY startMinimizedChanged)
+    Q_PROPERTY(bool idleResetEnabled READ idleResetEnabled WRITE setIdleResetEnabled NOTIFY idleResetEnabledChanged)
+    Q_PROPERTY(int idleThresholdMinutes READ idleThresholdMinutes WRITE setIdleThresholdMinutes NOTIFY idleThresholdMinutesChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     explicit AppSettings(const QString &iniPath, QObject *parent = nullptr);
@@ -28,6 +30,8 @@ public:
     bool startWithWindows() const;  void setStartWithWindows(bool v);
     bool hasStartWithWindowsSetting() const;
     bool startMinimized() const;    void setStartMinimized(bool v);
+    bool idleResetEnabled() const;  void setIdleResetEnabled(bool v);
+    int idleThresholdMinutes() const; void setIdleThresholdMinutes(int v);
 
 signals:
     void workMinutesChanged();
@@ -38,6 +42,8 @@ signals:
     void firstRunDoneChanged();
     void startWithWindowsChanged();
     void startMinimizedChanged();
+    void idleResetEnabledChanged();
+    void idleThresholdMinutesChanged();
 
 private:
     std::unique_ptr<QSettings> m_s;

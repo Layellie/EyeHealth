@@ -282,6 +282,91 @@ private slots:
         b->setBreakDuration(-10);
         QCOMPARE(b->breakDuration(), 1);
     }
+    void afkIdleResetsWorkAndSuppressedTimers() {
+        auto *b = make(600, 20);
+        int idle = 0;
+        b->setIdleSecondsCheck([&] { return idle; });
+        b->setIdleThresholdSeconds(180);
+
+        ticks(*b, 100);
+        QCOMPARE(b->remainingSeconds(), 500);
+
+        idle = 180; // user away for 3 min -> resets and holds at full workSec
+        b->tick();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 600);
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 600);
+
+        idle = 0; // user returns -> normal countdown resumes
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 599);
+
+        // Suppressed state also resets back to Working when user goes AFK
+        auto *b2 = make(5, 5);
+        int idle2 = 0;
+        b2->setFullscreenCheck([] { return true; });
+        b2->setIdleSecondsCheck([&] { return idle2; });
+        b2->setIdleThresholdSeconds(180);
+        ticks(*b2, 5);
+        QCOMPARE(b2->state(), S::Suppressed);
+        idle2 = 200;
+        b2->tick();
+        QCOMPARE(b2->state(), S::Working);
+        QCOMPARE(b2->remainingSeconds(), 5);
+    }
+    void sessionLockAndUnlockBehavior() {
+        auto *b = make(600, 20);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+        auto *timer = b->findChild<QTimer *>();
+        QVERIFY(timer->isActive());
+
+        t += 50'000;
+        b->tick();
+        t += 50'000;
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 500);
+
+        // Short lock (< breakSec): resumes remaining without reset
+        b->onSessionLocked();
+        QVERIFY(!timer->isActive());
+        t += 10'000;
+        b->onSessionUnlocked();
+        QVERIFY(timer->isActive());
+        QCOMPARE(b->remainingSeconds(), 500);
+
+        // Long lock (>= breakSec): resets work timer
+        b->onSessionLocked();
+        t += 30'000;
+        b->onSessionUnlocked();
+        QCOMPARE(b->remainingSeconds(), 600);
+
+        // Lock during OnBreak ends break
+        b->beginBreakNow();
+        QSignalSpy ended(b, &BreakScheduler::breakEnded);
+        b->onSessionLocked();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(ended.count(), 1);
+        t += 5'000;
+        b->onSessionUnlocked();
+        QCOMPARE(b->state(), S::Working);
+    }
+    void systemResumeResetsActiveButPreservesPaused() {
+        auto *b = make(600, 20);
+        ticks(*b, 100);
+        QCOMPARE(b->remainingSeconds(), 500);
+        b->onSystemResumed();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 600);
+
+        ticks(*b, 50);
+        b->pause();
+        b->onSystemResumed();
+        QCOMPARE(b->state(), S::Paused);
+        QCOMPARE(b->remainingSeconds(), 550);
+    }
     void changingWorkDurationRestartsCountdown() {
         auto *b = make();
         ticks(*b, 4);

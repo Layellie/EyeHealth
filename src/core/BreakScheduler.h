@@ -19,6 +19,8 @@ public:
     void setBreakDuration(int seconds);
     void setBehavior(FullscreenBehavior b);
     void setFullscreenCheck(std::function<bool()> fn);
+    void setIdleSecondsCheck(std::function<int()> fn);
+    void setIdleThresholdSeconds(int seconds);
     void setClock(std::function<qint64()> nowMs);
 
     int remainingSeconds() const { return m_remaining; }
@@ -34,6 +36,9 @@ public slots:
     void skipBreak();
     void postpone(int seconds);
     void beginBreakNow();
+    void onSessionLocked();
+    void onSessionUnlocked();
+    void onSystemResumed();
     void tick();
 
 signals:
@@ -63,8 +68,12 @@ private:
     int m_remaining = 20 * 60;
     qint64 m_lastTickMs = 0;
     qint64 m_accumMs = 0;
+    qint64 m_lockStartMs = 0;
+    int m_idleThresholdSec = 0;
     bool m_hasLastTick = false;
+    bool m_sessionLocked = false;
     std::function<bool()> m_isFullscreen;
+    std::function<int()> m_idleSeconds;
     std::function<qint64()> m_nowMs;
     FullscreenBehavior m_behavior = FullscreenBehavior::Postpone;
 };
