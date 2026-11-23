@@ -153,4 +153,6 @@ Yukarıdaki [Build from source](#build-from-source) bölümündeki adımlar ayne
 
 [MIT License](LICENSE) · Built with Qt 6 · No telemetry, no network calls, no nonsense
 
+Made by Samet Kaşmer · [layellie.dev](https://layellie.dev)
+
 </div>
