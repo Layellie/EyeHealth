@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <QTimer>
 #include "core/BreakScheduler.h"
 
 using S = BreakScheduler::State;
@@ -116,7 +117,170 @@ private slots:
         QCOMPARE(b->remainingSeconds(), 500);
         m_now += 10 * 60 * 1000; // 10 min sleep
         b->tick();
-        QCOMPARE(b->remainingSeconds(), 599); // reset then normal tick
+        QCOMPARE(b->remainingSeconds(), 600);
+    }
+    void sleepGapDuringBreakEndsBreak() {
+        auto *b = make(10, 20);
+        ticks(*b, 10);
+        QCOMPARE(b->state(), S::OnBreak);
+        QSignalSpy ended(b, &BreakScheduler::breakEnded);
+        m_now += 10 * 60 * 1000;
+        b->tick();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 10);
+        QCOMPARE(ended.count(), 1);
+    }
+    void sleepGapDuringSuppressedReturnsToWorking() {
+        auto *b = make(10, 5);
+        b->setFullscreenCheck([] { return true; });
+        ticks(*b, 10);
+        QCOMPARE(b->state(), S::Suppressed);
+        m_now += 10 * 60 * 1000;
+        b->tick();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 10);
+    }
+    void sleepBoundary90sDoesNotReset() {
+        auto *b = make(600, 20);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+        t += 10'000;
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 590);
+        t += 90'000; // exact boundary (not > 90s)
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 500);
+        t += 90'001; // > 90s -> sleep reset
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 600);
+    }
+    void pauseStopsTimerAndResumeDoesNotTriggerSleepReset() {
+        auto *b = make(600, 20);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+        auto *timer = b->findChild<QTimer *>();
+        QVERIFY(timer != nullptr);
+        QVERIFY(timer->isActive());
+
+        t += 50'000;
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 550);
+
+        b->pause();
+        QVERIFY(!timer->isActive());
+        b->pause(); // double pause must not overwrite m_beforePause
+        QCOMPARE(b->state(), S::Paused);
+
+        // Long pause (> 90s) or sleep while paused
+        t += 10 * 60 * 1000;
+        b->tick();
+        QCOMPARE(b->state(), S::Paused);
+        QCOMPARE(b->remainingSeconds(), 550);
+
+        b->resume();
+        QVERIFY(timer->isActive());
+        QCOMPARE(b->state(), S::Working);
+        t += 1000;
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 549); // no false sleep reset
+    }
+    void elapsedTimeAccumulatesSubSecondAndDelayedTicks() {
+        auto *b = make(100, 10);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+
+        t += 2500; // 2.5s delayed tick
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 98);
+
+        t += 600; // +0.6s -> 1.1s accumulated -> -1s, 100ms carried
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 97);
+
+        t += 800; // +0.8s -> 0.9s accumulated -> no change yet
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 97);
+
+        t += 100; // +0.1s -> 1.0s accumulated -> -1s
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 96);
+
+        t -= 5000; // backward clock jump must not corrupt countdown
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 96);
+    }
+    void suppressedUsesSlowerPollAndEmitsBreakStartedOnRelease() {
+        auto *b = make(10, 5);
+        bool fs = true;
+        b->setFullscreenCheck([&] { return fs; });
+        auto *timer = b->findChild<QTimer *>();
+        QVERIFY(timer != nullptr);
+        QCOMPARE(timer->interval(), 1000);
+
+        ticks(*b, 10);
+        QCOMPARE(b->state(), S::Suppressed);
+        QVERIFY(timer->interval() > 1000);
+
+        QSignalSpy started(b, &BreakScheduler::breakStarted);
+        fs = false;
+        b->tick();
+        QCOMPARE(b->state(), S::OnBreak);
+        QCOMPARE(b->remainingSeconds(), 5);
+        QCOMPARE(started.count(), 1);
+        QCOMPARE(timer->interval(), 1000);
+    }
+    void postponeAndSkipEdgeCases() {
+        auto *b = make(10, 5);
+        QSignalSpy ended(b, &BreakScheduler::breakEnded);
+
+        // No-op while Working
+        b->postpone(300);
+        QCOMPARE(b->remainingSeconds(), 10);
+        b->skipBreak();
+        QCOMPARE(b->remainingSeconds(), 10);
+        QCOMPARE(ended.count(), 0);
+
+        // From Suppressed: returns to Working, does NOT emit breakEnded
+        b->setFullscreenCheck([] { return true; });
+        ticks(*b, 10);
+        QCOMPARE(b->state(), S::Suppressed);
+        b->postpone(300);
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 300);
+        QCOMPARE(ended.count(), 0);
+
+        // From OnBreak: emits breakEnded
+        b->beginBreakNow();
+        QCOMPARE(b->state(), S::OnBreak);
+        b->postpone(300);
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 300);
+        QCOMPARE(ended.count(), 1);
+
+        // skipBreak from OnBreak emits breakEnded
+        b->beginBreakNow();
+        b->skipBreak();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 10);
+        QCOMPARE(ended.count(), 2);
+
+        // Paused: beginBreakNow / postpone / skipBreak are no-ops
+        b->pause();
+        b->beginBreakNow();
+        b->postpone(60);
+        b->skipBreak();
+        QCOMPARE(b->state(), S::Paused);
+    }
+    void nonPositiveDurationsAreClamped() {
+        auto *b = make(10, 5);
+        b->setWorkDuration(0);
+        QCOMPARE(b->workDuration(), 1);
+        QCOMPARE(b->remainingSeconds(), 1);
+        b->setBreakDuration(-10);
+        QCOMPARE(b->breakDuration(), 1);
     }
     void changingWorkDurationRestartsCountdown() {
         auto *b = make();

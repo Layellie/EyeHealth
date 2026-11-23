@@ -1,6 +1,6 @@
 #pragma once
 #include <QObject>
-#include <QDateTime>
+#include <QElapsedTimer>
 #include <functional>
 
 class QTimer;
@@ -25,6 +25,7 @@ public:
     State state() const { return m_state; }
     int workDuration() const { return m_workSec; }
     int breakDuration() const { return m_breakSec; }
+    int phaseTotalSeconds() const { return m_phaseTotalSec; }
 
 public slots:
     void start();
@@ -47,16 +48,22 @@ private:
     void setRemaining(int r);
     void beginBreak();
     void endBreak();
+    void enterSuppressed();
+    void resetClockAnchor();
     bool fullscreenActive() const;
     qint64 now() const;
 
     QTimer *m_timer;
+    QElapsedTimer m_monoClock;
     State m_state = State::Working;
     State m_beforePause = State::Working;
     int m_workSec = 20 * 60;
     int m_breakSec = 20;
+    int m_phaseTotalSec = 20 * 60;
     int m_remaining = 20 * 60;
     qint64 m_lastTickMs = 0;
+    qint64 m_accumMs = 0;
+    bool m_hasLastTick = false;
     std::function<bool()> m_isFullscreen;
     std::function<qint64()> m_nowMs;
     FullscreenBehavior m_behavior = FullscreenBehavior::Postpone;
