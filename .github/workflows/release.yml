@@ -1,0 +1,70 @@
+name: Windows Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install Qt 6.8.3 and MinGW 13.1
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_mingw
+          tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
+          cache: true
+
+      - name: Build and package portable + installer
+        run: |
+          $mingw = Split-Path (Get-Command g++.exe).Source -Parent
+          $cmake = (Get-Command cmake.exe).Source
+          $ninja = (Get-Command ninja.exe).Source
+          powershell -ExecutionPolicy Bypass -File packaging\make-portable.ps1 `
+            -QtDir "$env:QT_ROOT_DIR" `
+            -MinGW "$mingw" `
+            -CMake "$cmake" `
+            -Ninja "$ninja"
+
+      - name: Run unit tests and QML lint
+        run: |
+          cmake --build build-release --target EyeHealth_qmllint
+          ctest --test-dir build-release -C Release --output-on-failure
+
+      - name: Smoke test packaged portable binary
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $p = Start-Process -FilePath dist\EyeHealth-portable\EyeHealth.exe -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EyeHealth-windows-release
+          path: |
+            dist/EyeHealth-portable.zip
+            dist/EyeHealth-Setup-*.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/EyeHealth-portable.zip
+            dist/EyeHealth-Setup-*.exe

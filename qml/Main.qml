@@ -136,7 +136,9 @@ ApplicationWindow {
     // Lazily instantiate one break overlay per screen only while a break is active.
     Instantiator {
         active: App.onBreak
+        // qmllint disable missing-property
         model: Qt.application.screens
+        // qmllint enable missing-property
         delegate: BreakOverlay {
             required property var modelData
             targetScreen: modelData

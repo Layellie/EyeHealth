@@ -54,7 +54,7 @@ Column {
             font.family: Theme.fontFamily
             font.pixelSize: 13
             contentItem: TextInput {
-                text: spin.textFromValue(spin.value, spin.locale)
+                text: spin.displayText
                 color: Theme.text
                 font: spin.font
                 horizontalAlignment: Qt.AlignHCenter

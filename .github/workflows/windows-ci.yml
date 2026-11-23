@@ -32,5 +32,16 @@ jobs:
       - name: Build
         run: cmake --build build-ci --config Release
 
+      - name: Lint QML
+        run: cmake --build build-ci --target EyeHealth_qmllint
+
       - name: Test
         run: ctest --test-dir build-ci -C Release --output-on-failure
+
+      - name: Smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: |
+          $p = Start-Process -FilePath build-ci\EyeHealth.exe -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
