@@ -5,8 +5,6 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QTimer>
-#include <QSystemTrayIcon>
-#include <QMenu>
 #include <QFile>
 #include <QDir>
 #include <QLocale>
@@ -15,6 +13,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "platform/win/WinFullscreenDetector.h"
+#include "platform/win/WinTrayIcon.h"
 
 namespace {
 AppController *s_appInstance = nullptr;
@@ -158,27 +157,23 @@ void AppController::applyLanguage(const QString &code, bool persist) {
 }
 
 void AppController::setupTray() {
-    if (!QSystemTrayIcon::isSystemTrayAvailable()) return;
-    m_tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/eye.png")), this);
-    m_trayMenu = std::make_unique<QMenu>();
-    m_actShow = m_trayMenu->addAction(QString(), this, [this] { emit showWindowRequested(); });
-    m_actPause = m_trayMenu->addAction(QString(), this, [this] { togglePause(); });
-    m_trayMenu->addSeparator();
-    m_actQuit = m_trayMenu->addAction(QString(), this, [this] { quitApp(); });
-    m_tray->setContextMenu(m_trayMenu.get());
-    connect(m_tray, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason r) {
-        if (r == QSystemTrayIcon::Trigger || r == QSystemTrayIcon::DoubleClick)
-            emit showWindowRequested();
-    });
+    m_tray = new WinTrayIcon(this);
+    if (!m_tray->isValid()) {
+        delete m_tray;
+        m_tray = nullptr;
+        return;
+    }
+    connect(m_tray, &WinTrayIcon::showRequested, this, &AppController::showWindowRequested);
+    connect(m_tray, &WinTrayIcon::pauseToggled, this, &AppController::togglePause);
+    connect(m_tray, &WinTrayIcon::quitRequested, this, &AppController::quitApp);
     retranslateTray();
-    m_tray->show();
 }
 
 void AppController::retranslateTray() {
     if (!m_tray) return;
-    m_actShow->setText(tr("Open EyeHealth"));
-    m_actPause->setText(paused() ? tr("Resume") : tr("Pause"));
-    m_actQuit->setText(tr("Quit"));
+    m_tray->setMenuLabels(tr("Open EyeHealth"),
+                          paused() ? tr("Resume") : tr("Pause"),
+                          tr("Quit"));
     updateTrayTooltip();
 }
 
@@ -195,9 +190,16 @@ void AppController::updateTrayTooltip() {
     case BreakScheduler::State::Suppressed:
         tip = tr("EyeHealth — waiting for fullscreen app");
         break;
-    case BreakScheduler::State::Working:
-        tip = tr("EyeHealth — next break in %1").arg(formatTime(remainingSeconds()));
+    case BreakScheduler::State::Working: {
+        const int rem = remainingSeconds();
+        if (rem >= 60) {
+            const int mins = (rem + 59) / 60;
+            tip = tr("EyeHealth — next break in %1 min").arg(mins);
+        } else {
+            tip = tr("EyeHealth — next break in %1").arg(formatTime(rem));
+        }
         break;
+    }
     }
     if (tip == m_lastTooltip) return;
     m_lastTooltip = tip;

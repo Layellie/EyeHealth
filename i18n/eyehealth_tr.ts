@@ -18,7 +18,12 @@
         <translation>EyeHealth — tam ekran uygulama bekleniyor</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="165" />
+        <location filename="../src/ui/AppController.cpp" line="192" />
+        <source>EyeHealth — next break in %1 min</source>
+        <translation>EyeHealth — sonraki mola: %1 dk</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="194" />
         <source>EyeHealth — next break in %1</source>
         <translation>EyeHealth — sonraki mola: %1</translation>
     </message>

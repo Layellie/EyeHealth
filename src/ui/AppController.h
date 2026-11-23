@@ -12,9 +12,7 @@
 class QQmlEngine;
 class QJSEngine;
 class QQmlApplicationEngine;
-class QSystemTrayIcon;
-class QAction;
-class QMenu;
+class WinTrayIcon;
 
 struct AppSettingsForeign {
     Q_GADGET
@@ -88,11 +86,7 @@ private:
     BreakScheduler m_scheduler;
     std::unique_ptr<FullscreenDetector> m_detector;
     QTranslator m_translator;
-    QSystemTrayIcon *m_tray = nullptr;
-    std::unique_ptr<QMenu> m_trayMenu;
-    QAction *m_actShow = nullptr;
-    QAction *m_actPause = nullptr;
-    QAction *m_actQuit = nullptr;
+    WinTrayIcon *m_tray = nullptr;
     QByteArray m_chimeWav;
     QString m_lastTooltip;
     bool m_startHidden = false;

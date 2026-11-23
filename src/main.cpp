@@ -1,4 +1,4 @@
-#include <QApplication>
+#include <QGuiApplication>
 #include <QAbstractNativeEventFilter>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -37,7 +37,7 @@ struct UniqueHandle {
 }
 
 int main(int argc, char *argv[]) {
-    QApplication app(argc, argv);
+    QGuiApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("EyeHealth"));
     app.setApplicationName(QStringLiteral("EyeHealth"));
     app.setApplicationVersion(QStringLiteral("1.0.0"));
