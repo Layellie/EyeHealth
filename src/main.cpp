@@ -1,10 +1,41 @@
 #include <QApplication>
+#include <QAbstractNativeEventFilter>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QIcon>
 #include <QTimer>
+#include <algorithm>
+#include <windows.h>
 #include "ui/AppController.h"
+
+namespace {
+class SingleInstanceFilter final : public QAbstractNativeEventFilter {
+public:
+    SingleInstanceFilter(UINT showMsg, AppController *controller)
+        : m_showMsg(showMsg), m_controller(controller) {}
+
+    bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *) override {
+        if (eventType == "windows_generic_MSG" || eventType == "windows_dispatcher_MSG") {
+            const auto *msg = static_cast<MSG *>(message);
+            if (msg && msg->message == m_showMsg) {
+                m_controller->requestShowWindow();
+                return true;
+            }
+        }
+        return false;
+    }
+
+private:
+    UINT m_showMsg;
+    AppController *m_controller;
+};
+
+struct UniqueHandle {
+    HANDLE handle = nullptr;
+    ~UniqueHandle() { if (handle) CloseHandle(handle); }
+};
+}
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
@@ -15,16 +46,42 @@ int main(int argc, char *argv[]) {
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
+    const QStringList args = app.arguments();
+    const bool isTestRun = args.contains(QStringLiteral("--selftest"))
+                           || args.contains(QStringLiteral("--test-break"))
+                           || std::any_of(args.cbegin(), args.cend(), [](const QString &a) {
+                                  return a.startsWith(QStringLiteral("--test-view="));
+                              });
+
+    const UINT showMsg = RegisterWindowMessageW(L"EyeHealth_ShowWindow_Msg");
+    UniqueHandle instanceMutex;
+    if (!isTestRun) {
+        instanceMutex.handle = CreateMutexW(nullptr, TRUE, L"Local\\EyeHealth_SingleInstance_Mutex");
+        if (instanceMutex.handle && GetLastError() == ERROR_ALREADY_EXISTS) {
+            if (showMsg != 0 && !args.contains(QStringLiteral("--minimized")))
+                PostMessageW(HWND_BROADCAST, showMsg, 0, 0);
+            return 0;
+        }
+    }
+
     QQmlApplicationEngine engine;
     AppController controller(&engine);
+
+    SingleInstanceFilter singleInstanceFilter(showMsg, &controller);
+    if (!isTestRun && showMsg != 0)
+        app.installNativeEventFilter(&singleInstanceFilter);
+
     engine.rootContext()->setContextProperty(QStringLiteral("App"), &controller);
     engine.loadFromModule("EyeHealth", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
 
-    if (app.arguments().contains(QStringLiteral("--selftest")))
+    if (args.contains(QStringLiteral("--selftest")))
         QTimer::singleShot(1500, &app, &QCoreApplication::quit);
-    if (app.arguments().contains(QStringLiteral("--test-break")))
+    if (args.contains(QStringLiteral("--test-break")))
         QTimer::singleShot(2000, &controller, &AppController::breakNow);
-    return app.exec();
+    const int rc = app.exec();
+    if (!isTestRun && showMsg != 0)
+        app.removeNativeEventFilter(&singleInstanceFilter);
+    return rc;
 }

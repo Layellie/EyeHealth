@@ -46,6 +46,7 @@ public:
     Q_INVOKABLE void setLanguage(const QString &code);
     Q_INVOKABLE void quitApp();
     Q_INVOKABLE QString formatTime(int seconds) const;
+    void requestShowWindow() { emit showWindowRequested(); }
 
 signals:
     void remainingChanged();
