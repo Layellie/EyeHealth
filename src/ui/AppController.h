@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QByteArray>
+#include <QQuickWindow>
 #include <QTranslator>
 #include <QtQml/qqmlregistration.h>
 #include <memory>
@@ -61,6 +62,7 @@ public:
     Q_INVOKABLE void setLanguage(const QString &code);
     Q_INVOKABLE void quitApp();
     Q_INVOKABLE QString formatTime(int seconds) const;
+    Q_INVOKABLE void releaseWindowResources(QQuickWindow *window) const;
     void requestShowWindow() { emit showWindowRequested(); }
 
 signals:

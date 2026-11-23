@@ -8,6 +8,10 @@ Item {
     property string timeText: "00:00"
     property string captionText: ""
     property int size: 220
+    readonly property bool animating: root.visible
+                                      && root.Window.window !== null
+                                      && root.Window.window.visible
+                                      && root.Window.window.visibility !== Window.Minimized
     width: size
     height: size
 
@@ -37,7 +41,10 @@ Item {
                 radiusX: root.width / 2 - 8; radiusY: root.height / 2 - 8
                 startAngle: -90
                 sweepAngle: 360 * root.progress
-                Behavior on sweepAngle { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                Behavior on sweepAngle {
+                    enabled: root.animating
+                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+                }
             }
         }
     }

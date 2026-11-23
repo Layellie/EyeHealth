@@ -5,7 +5,11 @@ import EyeHealth
 
 Item {
     id: root
-    property var stackRef
+    property StackView stackRef
+    readonly property bool activeUi: root.visible
+                                     && root.Window.window !== null
+                                     && root.Window.window.visible
+                                     && root.Window.window.visibility !== Window.Minimized
 
     ColumnLayout {
         anchors.fill: parent
@@ -14,8 +18,8 @@ Item {
         CircularTimer {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 8
-            progress: App.progress
-            timeText: App.formatTime(App.remainingSeconds)
+            progress: root.activeUi ? App.progress : 0
+            timeText: root.activeUi ? App.formatTime(App.remainingSeconds) : ""
             captionText: App.onBreak ? qsTr("Break — look far away")
                         : App.paused ? qsTr("Paused")
                         : App.suppressed ? qsTr("Waiting for fullscreen app")

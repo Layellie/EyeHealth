@@ -42,8 +42,15 @@ Column {
             id: spin
             from: 1
             to: root.customMax
-            value: root.currentValue > 0 ? root.currentValue : 1
             editable: true
+            Component.onCompleted: spin.value = root.currentValue > 0 ? root.currentValue : 1
+            Connections {
+                target: root
+                function onCurrentValueChanged() {
+                    const v = root.currentValue > 0 ? root.currentValue : 1
+                    if (spin.value !== v) spin.value = v
+                }
+            }
             font.family: Theme.fontFamily
             font.pixelSize: 13
             contentItem: TextInput {

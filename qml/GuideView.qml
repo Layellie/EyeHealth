@@ -72,6 +72,6 @@ Flickable {
             heading: qsTr("When to see a doctor")
             body: qsTr("If you have persistent pain, double vision, sensitivity to light, or dryness that does not improve with breaks and artificial tears, see an ophthalmologist. EyeHealth is not a medical device and does not replace professional medical advice.")
         }
-        Item { height: 8 }
+        Item { Layout.preferredHeight: 8 }
     }
 }

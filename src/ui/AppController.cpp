@@ -3,6 +3,8 @@
 #include <QGuiApplication>
 #include <QJSEngine>
 #include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QTimer>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QFile>
@@ -126,6 +128,14 @@ QString AppController::formatTime(int seconds) const {
     seconds = std::max(0, seconds);
     const int m = seconds / 60, s = seconds % 60;
     return QStringLiteral("%1:%2").arg(m, 2, 10, QLatin1Char('0')).arg(s, 2, 10, QLatin1Char('0'));
+}
+
+void AppController::releaseWindowResources(QQuickWindow *window) const {
+    if (!window) return;
+    QTimer::singleShot(0, window, [window] {
+        if (!window->isVisible())
+            window->releaseResources();
+    });
 }
 
 void AppController::setLanguage(const QString &code) { applyLanguage(code, true); }

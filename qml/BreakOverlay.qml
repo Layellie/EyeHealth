@@ -8,16 +8,23 @@ Window {
     screen: targetScreen
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
     color: "transparent"
-    visible: App.onBreak
-    onVisibleChanged: {
-        if (visible) {
+    visible: false
+
+    Component.onCompleted: {
+        if (targetScreen) {
             x = targetScreen.virtualX
             y = targetScreen.virtualY
             width = targetScreen.width
             height = targetScreen.height
-            tip.pick()
-            fade.restart()
         }
+        tip.pick()
+        visible = true
+        fade.restart()
+    }
+
+    onClosing: close => {
+        close.accepted = false
+        App.skipBreak()
     }
 
     Rectangle {
@@ -52,6 +59,7 @@ Window {
             }
             Text {
                 id: tip
+                property int tipIndex: 0
                 property var tips: [
                     qsTr("Blink slowly 10 times to refresh your tear film."),
                     qsTr("Roll your eyes gently in a full circle, both directions."),
@@ -59,7 +67,8 @@ Window {
                     qsTr("Close your eyes tightly for two seconds, then relax them."),
                     qsTr("Stand up and stretch — your back needs breaks too.")
                 ]
-                function pick() { text = tips[Math.floor(Math.random() * tips.length)] }
+                function pick() { tipIndex = Math.floor(Math.random() * tips.length) }
+                text: tips[tipIndex]
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: Theme.textDim
                 font.family: Theme.fontFamily
