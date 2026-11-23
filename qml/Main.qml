@@ -67,9 +67,10 @@ ApplicationWindow {
                     x: 14
                     spacing: 8
                     Image {
-                        source: "qrc:/icons/eye.svg"
+                        source: "qrc:/icons/eye.png"
                         width: 18; height: 18
                         sourceSize: Qt.size(36, 36)
+                        mipmap: true
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {

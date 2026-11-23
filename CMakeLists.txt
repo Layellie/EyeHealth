@@ -9,7 +9,7 @@ if(NOT Qt6_DIR AND NOT CMAKE_PREFIX_PATH AND EXISTS "C:/Qt/6.8.3/mingw_64")
     list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.8.3/mingw_64")
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Svg Test LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Test LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # ---- core static lib (shared with tests) ----
@@ -29,7 +29,7 @@ qt_add_executable(EyeHealth WIN32
 )
 target_include_directories(EyeHealth PRIVATE src/ui)
 target_link_libraries(EyeHealth PRIVATE eyehealth_core
-    Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg
+    Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets
     user32 shell32 winmm dwmapi)
 
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -57,7 +57,7 @@ qt_add_qml_module(EyeHealth
 qt_add_resources(EyeHealth "assets"
     PREFIX "/"
     BASE resources
-    FILES resources/icons/eye.svg resources/sounds/chime.wav
+    FILES resources/icons/eye.png resources/sounds/chime.wav
 )
 
 qt_add_translations(EyeHealth

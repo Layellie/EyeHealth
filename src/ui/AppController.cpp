@@ -159,7 +159,7 @@ void AppController::applyLanguage(const QString &code, bool persist) {
 
 void AppController::setupTray() {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) return;
-    m_tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/eye.svg")), this);
+    m_tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/eye.png")), this);
     m_trayMenu = std::make_unique<QMenu>();
     m_actShow = m_trayMenu->addAction(QString(), this, [this] { emit showWindowRequested(); });
     m_actPause = m_trayMenu->addAction(QString(), this, [this] { togglePause(); });

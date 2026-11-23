@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
     app.setOrganizationName(QStringLiteral("EyeHealth"));
     app.setApplicationName(QStringLiteral("EyeHealth"));
     app.setApplicationVersion(QStringLiteral("1.0.0"));
-    app.setWindowIcon(QIcon(QStringLiteral(":/icons/eye.svg")));
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/eye.png")));
     app.setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
