@@ -9,7 +9,7 @@ if(NOT Qt6_DIR AND NOT CMAKE_PREFIX_PATH AND EXISTS "C:/Qt/6.8.3/mingw_64")
     list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.8.3/mingw_64")
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Svg Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Widgets Svg Test LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # ---- core static lib (shared with tests) ----
@@ -60,10 +60,9 @@ qt_add_resources(EyeHealth "assets"
     FILES resources/icons/eye.svg resources/sounds/chime.wav
 )
 
-qt_add_resources(EyeHealth "i18n"
-    PREFIX "/i18n"
-    BASE i18n
-    FILES i18n/eyehealth_tr.qm
+qt_add_translations(EyeHealth
+    TS_FILES i18n/eyehealth_tr.ts
+    RESOURCE_PREFIX "/i18n"
 )
 
 # ---- tests ----
