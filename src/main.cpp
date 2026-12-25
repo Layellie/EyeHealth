@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    AppController controller;
+    AppController controller(nullptr);
     AppController::setInstance(&controller);
 
     SingleInstanceFilter singleInstanceFilter(showMsg, &controller);

@@ -123,6 +123,134 @@ private slots:
         QCOMPARE(s.completedBreaksForDate(day2), 0);
         s.recordCompletedBreak(day2);
         QCOMPARE(s.completedBreaksForDate(day2), 1);
+        QCOMPARE(s.completedBreaksForDate(day1), 2); // earlier days are kept
+    }
+    void weekHistoryAndStreak() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("week.ini"));
+        const QDate today(2026, 3, 2); // week spans a month boundary
+        QCOMPARE(s.streakForDate(today), 0);
+        QCOMPARE(s.completedBreaksForWeek(today), QList<int>({0, 0, 0, 0, 0, 0, 0}));
+
+        s.recordCompletedBreak(today.addDays(-4)); // separated by a gap on -3
+        s.recordCompletedBreak(today.addDays(-2));
+        s.recordCompletedBreak(today.addDays(-1));
+        s.recordCompletedBreak(today.addDays(-1));
+        QCOMPARE(s.completedBreaksForWeek(today), QList<int>({0, 0, 1, 0, 1, 2, 0}));
+        QCOMPARE(s.streakForDate(today), 2); // no break yet today: streak still stands
+        s.recordCompletedBreak(today);
+        QCOMPARE(s.streakForDate(today), 3);
+        QCOMPARE(s.streakForDate(today.addDays(2)), 0); // a full day was missed
+    }
+    void oldHistoryIsPruned() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("prune.ini"));
+        const QDate today(2026, 12, 25);
+        s.recordCompletedBreak(today.addDays(-401));
+        s.recordCompletedBreak(today.addDays(-400));
+        s.recordCompletedBreak(today);
+        QCOMPARE(s.completedBreaksForDate(today.addDays(-401)), 0);
+        QCOMPARE(s.completedBreaksForDate(today.addDays(-400)), 1);
+        QCOMPARE(s.completedBreaksForDate(today), 1);
+    }
+    void migratesSingleDayStats() {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath("legacy.ini");
+        {
+            QSettings raw(ini, QSettings::IniFormat);
+            raw.setValue("statsDate", "2026-11-23");
+            raw.setValue("completedBreaksToday", 7);
+        }
+        { AppSettings s(ini); QCOMPARE(s.completedBreaksForDate(QDate(2026, 11, 23)), 7); }
+        QSettings raw(ini, QSettings::IniFormat);
+        QVERIFY(!raw.contains("statsDate"));
+        QVERIFY(!raw.contains("completedBreaksToday"));
+    }
+    void profilesKeepTheirOwnDurations() {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath("profiles.ini");
+        {
+            AppSettings s(ini);
+            QCOMPARE(s.profile(), QStringLiteral("general"));
+            s.setWorkMinutes(33);
+            QSignalSpy work(&s, &AppSettings::workMinutesChanged);
+            QSignalSpy rest(&s, &AppSettings::breakSecondsChanged);
+            s.setProfile("game");
+            QCOMPARE(work.count(), 1);
+            QCOMPARE(rest.count(), 1);
+            QCOMPARE(s.workMinutes(), 45);
+            QCOMPARE(s.breakSeconds(), 60);
+            s.setWorkMinutes(50);
+        }
+        AppSettings s(ini);
+        QCOMPARE(s.profile(), QStringLiteral("game"));
+        QCOMPARE(s.workMinutes(), 50);
+        s.setProfile("code");
+        QCOMPARE(s.workMinutes(), 25);
+        s.setProfile("no such profile");
+        QCOMPARE(s.profile(), QStringLiteral("general"));
+        QCOMPARE(s.workMinutes(), 33);
+    }
+    void accentColorIsValidated() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("accent.ini"));
+        QSignalSpy spy(&s, &AppSettings::accentColorChanged);
+        s.setAccentColor("#12AbeF");
+        QCOMPARE(s.accentColor(), QStringLiteral("#12AbeF"));
+        s.setAccentColor("red; }");
+        QCOMPARE(s.accentColor(), QString());
+        s.setAccentColor("#123");
+        QCOMPARE(s.accentColor(), QString());
+        QCOMPARE(spy.count(), 2);
+    }
+    void scheduleSettingsAreClamped() {
+        QTemporaryDir dir;
+        AppSettings s(dir.filePath("schedule.ini"));
+        QCOMPARE(s.workHoursEnabled(), false);
+        QCOMPARE(s.workDays(), 0b0011111);
+        s.setWorkDays(999);
+        QCOMPARE(s.workDays(), 127);
+        s.setWorkDayEnd(5000);
+        QCOMPARE(s.workDayEnd(), 1439);
+        s.setAutoTheme(7);
+        QCOMPARE(s.autoTheme(), int(AppSettings::FollowClock));
+        s.setBlinkMinutes(0);
+        QCOMPARE(s.blinkMinutes(), 1);
+        QCOMPARE(s.updateCheck(), false); // no network access unless asked for
+    }
+    void appearanceAndLongBreakRoundTrip() {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath("v12.ini");
+        const QDateTime until(QDate(2026, 12, 26), QTime(6, 0));
+        {
+            AppSettings s(ini);
+            QCOMPARE(s.theme(), QStringLiteral("graphite"));
+            QCOMPARE(s.miniMode(), false);
+            QCOMPARE(s.hotkeysEnabled(), true);
+            QCOMPARE(s.longBreakEnabled(), false);
+            QCOMPARE(s.longBreakEvery(), 3);
+            QCOMPARE(s.longBreakMinutes(), 5);
+            QVERIFY(!s.pausedUntil().isValid());
+            s.setTheme("oledBlack");
+            s.setMiniMode(true);
+            s.setHotkeysEnabled(false);
+            s.setLongBreakEnabled(true);
+            s.setLongBreakEvery(99);
+            s.setLongBreakMinutes(0);
+            s.setMiniPosition(QPoint(-1200, 40));
+            s.setPausedUntil(until);
+        }
+        AppSettings s2(ini);
+        QCOMPARE(s2.theme(), QStringLiteral("oledBlack"));
+        QCOMPARE(s2.miniMode(), true);
+        QCOMPARE(s2.hotkeysEnabled(), false);
+        QCOMPARE(s2.longBreakEnabled(), true);
+        QCOMPARE(s2.longBreakEvery(), 12);
+        QCOMPARE(s2.longBreakMinutes(), 1);
+        QCOMPARE(s2.miniPosition(), QPoint(-1200, 40));
+        QCOMPARE(s2.pausedUntil(), until);
+        s2.setPausedUntil({});
+        QVERIFY(!s2.pausedUntil().isValid());
     }
 };
 QTEST_GUILESS_MAIN(TestAppSettings)

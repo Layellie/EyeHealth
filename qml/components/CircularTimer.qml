@@ -5,66 +5,86 @@ import EyeHealth
 Item {
     id: root
     property real progress: 0
-    property string timeText: "00:00"
+    property string timeText: ""
     property string captionText: ""
-    property int size: 220
-    readonly property bool animating: root.visible
-                                      && root.Window.window !== null
-                                      && root.Window.window.visible
-                                      && root.Window.window.visibility !== Window.Minimized
-    width: size
-    height: size
+    property int size: 150
+    property int thickness: 7
+    property int timeSize: 34
+    property real shownProgress: 0
+    readonly property real arcRadius: (size - thickness) / 2
+
+    implicitWidth: size
+    implicitHeight: size
+
+    // The per-second step is far too small to see, so animating it would only burn GPU time.
+    // Jumps (skip, reset, new phase) are still animated.
+    onProgressChanged: {
+        sweep.stop()
+        if (visible && Math.abs(progress - shownProgress) > 0.02) {
+            sweep.to = progress
+            sweep.start()
+        } else {
+            shownProgress = progress
+        }
+    }
+    NumberAnimation {
+        id: sweep
+        target: root
+        property: "shownProgress"
+        duration: 350
+        easing.type: Easing.OutCubic
+    }
 
     Shape {
         anchors.fill: parent
         antialiasing: true
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: Theme.surface
-            strokeWidth: 10
+            strokeColor: Theme.outlined ? Theme.surfaceHover : Theme.surface
+            strokeWidth: root.thickness
             fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
             PathAngleArc {
-                centerX: root.width / 2; centerY: root.height / 2
-                radiusX: root.width / 2 - 8; radiusY: root.height / 2 - 8
+                centerX: root.size / 2; centerY: root.size / 2
+                radiusX: root.arcRadius; radiusY: root.arcRadius
                 startAngle: -90
                 sweepAngle: 360
             }
         }
         ShapePath {
             strokeColor: Theme.accent
-            strokeWidth: 10
+            strokeWidth: root.thickness
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             PathAngleArc {
-                centerX: root.width / 2; centerY: root.height / 2
-                radiusX: root.width / 2 - 8; radiusY: root.height / 2 - 8
+                centerX: root.size / 2; centerY: root.size / 2
+                radiusX: root.arcRadius; radiusY: root.arcRadius
                 startAngle: -90
-                sweepAngle: 360 * root.progress
-                Behavior on sweepAngle {
-                    enabled: root.animating
-                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-                }
+                sweepAngle: 360 * root.shownProgress
             }
         }
     }
     Column {
         anchors.centerIn: parent
-        spacing: 4
+        visible: root.timeText !== ""
+        width: root.size - 2 * root.thickness - 20
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
             text: root.timeText
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 44
+            font.pixelSize: root.timeSize
             font.weight: Font.Light
+            horizontalAlignment: Text.AlignHCenter
         }
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            visible: text !== ""
             text: root.captionText
             color: Theme.textDim
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: 11
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
         }
     }
 }
