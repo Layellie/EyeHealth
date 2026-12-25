@@ -585,9 +585,15 @@ private slots:
 
         auto *b2 = make(10, 5);
         b2->setBehavior(FB::ShowAnyway);
-        b2->setBusyCheck([] { return true; });
+        bool busy2 = true;
+        b2->setBusyCheck([&] { return busy2; });
+        b2->setFullscreenCheck([] { return true; });
         ticks(*b2, 10);
         QCOMPARE(b2->state(), S::Suppressed);
+        // ShowAnyway only waited for the call, so the fullscreen app must not hold it any longer
+        busy2 = false;
+        b2->tick();
+        QCOMPARE(b2->state(), S::OnBreak);
     }
     void offHoursStopsCountingAndComesBackFresh() {
         auto *b = make(600, 20);
