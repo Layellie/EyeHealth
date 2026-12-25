@@ -288,10 +288,9 @@ void BreakScheduler::tick() {
     }
 
     if (m_state == State::Suppressed) {
-        const bool heldByBusy = busy();
-        if (!heldByBusy && !fullscreenActive()) {
+        if (!holdBreak()) {
             beginBreak();
-        } else if (m_heldByBusy != heldByBusy) {
+        } else if (const bool heldByBusy = busy(); m_heldByBusy != heldByBusy) {
             m_heldByBusy = heldByBusy;
             emit stateChanged(); // the reason shown to the user changed
         }
