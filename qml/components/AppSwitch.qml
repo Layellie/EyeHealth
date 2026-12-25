@@ -5,21 +5,26 @@ import EyeHealth
 Switch {
     id: root
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: 12
+    padding: 5
+    leftPadding: 0
+    rightPadding: 0
+    opacity: enabled ? 1.0 : 0.45
     indicator: Rectangle {
-        implicitWidth: 40
-        implicitHeight: 22
+        implicitWidth: 34
+        implicitHeight: 18
         x: root.width - width
         y: (root.height - height) / 2
         radius: height / 2
-        color: root.checked ? Theme.accent : Theme.surface
-        border.color: root.checked ? Theme.accent : Theme.border
+        color: root.checked && !Theme.outlined ? Theme.accent : Theme.surface
+        border.color: root.checked || root.visualFocus ? Theme.accent : Theme.border
+        border.width: root.visualFocus ? 2 : 1
         Behavior on color { ColorAnimation { duration: 120 } }
         Rectangle {
-            width: 16; height: 16; radius: 8
+            width: 12; height: 12; radius: 6
             y: 3
             x: root.checked ? parent.width - width - 3 : 3
-            color: "white"
+            color: !root.checked ? Theme.textDim : Theme.outlined ? Theme.accent : Theme.accentText
             Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
         }
     }
@@ -27,7 +32,8 @@ Switch {
         text: root.text
         color: Theme.text
         font: root.font
+        wrapMode: Text.Wrap
         verticalAlignment: Text.AlignVCenter
-        rightPadding: root.indicator.width + 12
+        rightPadding: root.indicator.width + 10
     }
 }

@@ -5,23 +5,23 @@ import EyeHealth
 Button {
     id: root
     font.family: Theme.fontFamily
-    font.pixelSize: 13
-    padding: 9
-    leftPadding: 16
-    rightPadding: 16
+    font.pixelSize: 12
+    padding: 8
+    leftPadding: 12
+    rightPadding: 12
+    opacity: enabled ? 1.0 : 0.4
     contentItem: Text {
         text: root.text
-        color: root.hovered ? Theme.text : Theme.textDim
+        color: Theme.text
         font: root.font
+        elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        Behavior on color { ColorAnimation { duration: 100 } }
     }
     background: Rectangle {
         radius: Theme.radius
-        color: root.down ? Theme.surfaceHover : root.hovered ? Theme.surface : "transparent"
-        border.color: Theme.border
-        border.width: 1
-        Behavior on color { ColorAnimation { duration: 100 } }
+        color: root.down || root.hovered ? Theme.surfaceHover : Theme.surface
+        border.color: root.visualFocus ? Theme.accent : Theme.border
+        border.width: root.visualFocus ? 2 : 1
     }
 }

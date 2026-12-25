@@ -4,15 +4,17 @@ import EyeHealth
 
 Window {
     id: toast
-    width: 270
-    height: 92
+    width: 250
+    height: 84
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowDoesNotAcceptFocus
     color: "transparent"
     visible: false
+    transientParent: null   // must be able to show while the main window is hidden
 
     Component.onCompleted: {
-        x = Screen.desktopAvailableWidth - width - 16
-        y = Screen.desktopAvailableHeight - height - 16
+        const pos = App.cornerPosition(Qt.size(width, height), 16)
+        x = pos.x
+        y = pos.y
         visible = true
         fadeIn.restart()
     }
@@ -25,7 +27,7 @@ Window {
         border.color: Theme.border
         border.width: 1
         opacity: 0
-        NumberAnimation { id: fadeIn; target: card; property: "opacity"; from: 0; to: 0.96; duration: 220 }
+        NumberAnimation { id: fadeIn; target: card; property: "opacity"; from: 0; to: 1; duration: 220 }
 
         ColumnLayout {
             anchors.fill: parent
@@ -37,7 +39,7 @@ Window {
                 text: qsTr("Break starting in %1s").arg(App.remainingSeconds)
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: 12
                 font.weight: Font.DemiBold
             }
 

@@ -394,6 +394,280 @@ private slots:
         ticks(*b2, 10); // remaining = 10
         QCOMPARE(b2->preBreakWarningActive(), false);
     }
+    void timedPauseResumesWithFreshWorkPeriod() {
+        auto *b = make(600, 20);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+        auto *timer = b->findChild<QTimer *>();
+        t += 50'000;
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 550);
+
+        b->pauseFor(1800);
+        QCOMPARE(b->state(), S::Paused);
+        QVERIFY(b->timedPauseActive());
+        QVERIFY(timer->isActive());
+        QCOMPARE(timer->interval(), 60'000); // sparse wake-ups while waiting
+
+        t += 1'799'000;
+        b->tick();
+        QCOMPARE(b->state(), S::Paused);
+        QCOMPARE(timer->interval(), 1000);
+        t += 1000;
+        b->tick();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 600);
+        QCOMPARE(timer->interval(), 1000);
+        QVERIFY(!b->timedPauseActive());
+    }
+    void timedPauseManualResumeKeepsRemaining() {
+        auto *b = make(600, 20);
+        ticks(*b, 100);
+        b->pauseFor(1800);
+        b->pauseFor(3600); // extending must not lose the state before the pause
+        b->resume();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 500);
+
+        // A plain pause after a timed one never expires
+        b->pause();
+        QVERIFY(!b->timedPauseActive());
+        m_now += 24LL * 3600 * 1000;
+        b->tick();
+        QCOMPARE(b->state(), S::Paused);
+    }
+    void secondsUntilMorningPicksTheRightDay() {
+        const auto at = [](int h, int m) {
+            return BreakScheduler::secondsUntilMorning(QDateTime(QDate(2026, 12, 31), QTime(h, m)));
+        };
+        QCOMPARE(at(22, 0), 8 * 3600); // crosses the year boundary
+        QCOMPARE(at(3, 0), 3 * 3600);  // late night: same morning
+        QCOMPARE(at(5, 0), 25 * 3600); // early start: next day, not one hour later
+    }
+    void timedPauseSurvivesLockAndSleep() {
+        auto *b = make(600, 20);
+        qint64 t = 1'000'000;
+        b->setClock([&] { return t; });
+        b->start();
+        auto *timer = b->findChild<QTimer *>();
+
+        b->pauseFor(1800);
+        b->onSessionLocked();
+        QVERIFY(!timer->isActive());
+        t += 600'000;
+        b->onSessionUnlocked(); // not due yet: must keep waiting
+        QCOMPARE(b->state(), S::Paused);
+        QVERIFY(timer->isActive());
+
+        b->onSessionLocked();
+        t += 3'600'000;
+        b->onSystemResumed(); // due, but the user is not back yet
+        QCOMPARE(b->state(), S::Paused);
+        b->onSessionUnlocked();
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 600);
+        QVERIFY(timer->isActive());
+
+        b->pauseFor(1800);
+        t += 3'600'000;
+        b->onSystemResumed();
+        QCOMPARE(b->state(), S::Working);
+    }
+    void longBreakComesAfterCompletedShortBreaks() {
+        auto *b = make(10, 5);
+        QCOMPARE(b->shortBreaksUntilLong(), -1);
+        b->setLongBreak(2, 30);
+        QCOMPARE(b->shortBreaksUntilLong(), 2);
+
+        ticks(*b, 15);
+        QCOMPARE(b->shortBreaksUntilLong(), 1);
+        ticks(*b, 10);
+        b->skipBreak(); // skipped short breaks do not count
+        QCOMPARE(b->shortBreaksUntilLong(), 1);
+        ticks(*b, 15);
+        QCOMPARE(b->shortBreaksUntilLong(), 0);
+
+        ticks(*b, 10);
+        QVERIFY(b->longBreakActive());
+        QCOMPARE(b->remainingSeconds(), 30);
+        QCOMPARE(b->phaseTotalSeconds(), 30);
+        b->setBreakDuration(3); // only affects short breaks
+        QCOMPARE(b->remainingSeconds(), 30);
+
+        b->postpone(60); // a postponed long break stays long
+        ticks(*b, 60);
+        QVERIFY(b->longBreakActive());
+        ticks(*b, 30);
+        QCOMPARE(b->state(), S::Working);
+        QVERIFY(!b->longBreakActive());
+        QCOMPARE(b->shortBreaksUntilLong(), 2);
+        ticks(*b, 10);
+        QCOMPARE(b->remainingSeconds(), 3);
+    }
+    void longBreakCycleResets() {
+        auto *b = make(10, 5);
+        b->setLongBreak(1, 30);
+        ticks(*b, 25);
+        QVERIFY(b->longBreakActive());
+        b->skipBreak();
+        QCOMPARE(b->shortBreaksUntilLong(), 1);
+
+        ticks(*b, 15);
+        QCOMPARE(b->shortBreaksUntilLong(), 0);
+        b->onSystemResumed(); // sleeping counts as rest
+        QCOMPARE(b->shortBreaksUntilLong(), 1);
+
+        b->setLongBreak(0, 30);
+        QCOMPARE(b->shortBreaksUntilLong(), -1);
+        ticks(*b, 40);
+        QVERIFY(!b->longBreakActive());
+    }
+    void changingWorkDurationKeepsWorkedTime() {
+        auto *b = make(1200, 20);
+        ticks(*b, 1020); // 17 of 20 minutes done
+        QCOMPARE(b->remainingSeconds(), 180);
+        b->setWorkDuration(1500);
+        QCOMPARE(b->remainingSeconds(), 480);
+        QCOMPARE(b->phaseTotalSeconds(), 1500);
+
+        // Stepping down past the worked time must not start a break at once, nor lose the worked time
+        b->setWorkDuration(600);
+        QCOMPARE(b->state(), S::Working);
+        QCOMPARE(b->remainingSeconds(), 30);
+        b->setWorkDuration(1200);
+        QCOMPARE(b->remainingSeconds(), 180);
+
+        // Also while paused
+        b->pause();
+        b->setWorkDuration(1500);
+        QCOMPARE(b->state(), S::Paused);
+        QCOMPARE(b->remainingSeconds(), 480);
+        b->resume();
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 479);
+    }
+    void changingWorkDurationLeavesPostponedBreakAlone() {
+        auto *b = make(1200, 20);
+        b->beginBreakNow();
+        b->postpone(300);
+        ticks(*b, 10);
+        b->setWorkDuration(1500);
+        QCOMPARE(b->remainingSeconds(), 290);
+        QCOMPARE(b->phaseTotalSeconds(), 300);
+        ticks(*b, 290);
+        QCOMPARE(b->state(), S::OnBreak);
+        b->skipBreak();
+        QCOMPARE(b->remainingSeconds(), 1500);
+    }
+    void busyHoldsBreakSilentlyEvenWithShowAnyway() {
+        auto *b = make(10, 5);
+        bool busy = true;
+        bool fullscreen = false;
+        b->setBehavior(FB::SoundOnly);
+        b->setBusyCheck([&] { return busy; });
+        b->setFullscreenCheck([&] { return fullscreen; });
+        QSignalSpy chime(b, &BreakScheduler::chimeRequested);
+        ticks(*b, 10);
+        QCOMPARE(b->state(), S::Suppressed);
+        QVERIFY(b->waitingForBusy());
+        QCOMPARE(chime.count(), 0);
+
+        // The call ends but a fullscreen app is open: still waiting, for another reason
+        busy = false;
+        fullscreen = true;
+        b->tick();
+        QCOMPARE(b->state(), S::Suppressed);
+        QVERIFY(!b->waitingForBusy());
+        fullscreen = false;
+        b->tick();
+        QCOMPARE(b->state(), S::OnBreak);
+
+        auto *b2 = make(10, 5);
+        b2->setBehavior(FB::ShowAnyway);
+        b2->setBusyCheck([] { return true; });
+        ticks(*b2, 10);
+        QCOMPARE(b2->state(), S::Suppressed);
+    }
+    void offHoursStopsCountingAndComesBackFresh() {
+        auto *b = make(600, 20);
+        auto *timer = b->findChild<QTimer *>();
+        ticks(*b, 100);
+        b->setOffHours(true);
+        QCOMPARE(b->state(), S::OffHours);
+        QCOMPARE(b->remainingSeconds(), 600);
+        QVERIFY(!timer->isActive());
+        ticks(*b, 50);
+        QCOMPARE(b->remainingSeconds(), 600);
+
+        // Neither unlocking nor waking up may start the countdown
+        b->onSessionLocked();
+        b->onSessionUnlocked();
+        b->onSystemResumed();
+        QCOMPARE(b->state(), S::OffHours);
+        QVERIFY(!timer->isActive());
+
+        b->setOffHours(false);
+        QCOMPARE(b->state(), S::Working);
+        QVERIFY(timer->isActive());
+        b->tick();
+        QCOMPARE(b->remainingSeconds(), 599);
+    }
+    void offHoursAndManualActions() {
+        auto *b = make(600, 5);
+        auto *timer = b->findChild<QTimer *>();
+        b->setOffHours(true);
+        b->beginBreakNow(); // still possible on request
+        QCOMPARE(b->state(), S::OnBreak);
+        QVERIFY(timer->isActive());
+        ticks(*b, 5);
+        QCOMPARE(b->state(), S::OffHours);
+        QVERIFY(!timer->isActive());
+        b->beginBreakNow();
+        b->skipBreak();
+        QCOMPARE(b->state(), S::OffHours);
+
+        // Hours end during a break: the break finishes first
+        b->setOffHours(false);
+        b->beginBreakNow();
+        b->setOffHours(true);
+        QCOMPARE(b->state(), S::OnBreak);
+        ticks(*b, 5);
+        QCOMPARE(b->state(), S::OffHours);
+
+        // Hours change during a pause: applied on resume
+        b->pause();
+        b->setOffHours(false);
+        QCOMPARE(b->state(), S::Paused);
+        b->resume();
+        QCOMPARE(b->state(), S::Working);
+        QVERIFY(timer->isActive());
+        b->pause();
+        b->setOffHours(true);
+        b->resume();
+        QCOMPARE(b->state(), S::OffHours);
+        QVERIFY(!timer->isActive());
+
+        // Started outside working hours
+        auto *b2 = new BreakScheduler(this);
+        b2->setOffHours(true);
+        b2->start();
+        QCOMPARE(b2->state(), S::OffHours);
+        QVERIFY(!b2->findChild<QTimer *>()->isActive());
+    }
+    void workSecondsAreReportedOnlyWhileWorking() {
+        auto *b = make(20, 5);
+        int seconds = 0;
+        connect(b, &BreakScheduler::workSecondsElapsed, this, [&](int s) { seconds += s; });
+        ticks(*b, 10);
+        QCOMPARE(seconds, 10);
+        b->pause();
+        ticks(*b, 5);
+        b->resume();
+        b->beginBreakNow();
+        ticks(*b, 3);
+        QCOMPARE(seconds, 10);
+    }
     void breakCompletedOnlyEmitsOnNaturalCompletion() {
         auto *b = make(10, 5);
         QSignalSpy completed(b, &BreakScheduler::breakCompleted);
@@ -413,12 +687,6 @@ private slots:
         ticks(*b, 5);
         QCOMPARE(b->state(), S::Working);
         QCOMPARE(completed.count(), 1);
-    }
-    void changingWorkDurationRestartsCountdown() {
-        auto *b = make();
-        ticks(*b, 4);
-        b->setWorkDuration(120);
-        QCOMPARE(b->remainingSeconds(), 120);
     }
 };
 QTEST_GUILESS_MAIN(TestBreakScheduler)
