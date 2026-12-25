@@ -40,7 +40,7 @@ Write-Host "portable zip ready: dist\EyeHealth-portable.zip"
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (Test-Path $iscc) {
     & $iscc (Join-Path $PSScriptRoot "installer.iss")
-    Write-Host "installer ready: dist\EyeHealth-Setup-1.1.0.exe"
+    Write-Host "installer ready: dist\EyeHealth-Setup-1.2.0.exe"
 } else {
     Write-Host "Inno Setup not found - skipped installer (install from jrsoftware.org and rerun)."
 }
